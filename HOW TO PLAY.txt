@@ -1,0 +1,8 @@
+ROOST COUNTY
+Created by Matthew Dornick. © 2026 Matthew Dornick. All rights reserved.
+
+1. Unzip the whole folder first. Don't open the game from inside the zip.
+2. Double-click index.html. It opens in your web browser (Chrome or Edge work best).
+3. No internet needed. Controls are on the menu and can be changed there.
+
+Your progress is saved in the browser you play in.

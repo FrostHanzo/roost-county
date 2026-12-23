@@ -1,0 +1,35 @@
+// Roost County: every way to steer. Key and button choices are kept in this browser.
+const Controls = (() => {
+  const ACTIONS = [['gas', 'Gas'], ['brake', 'Brake and reverse'], ['left', 'Steer left'], ['right', 'Steer right'], ['fwd', 'Lean forward'], ['back', 'Lean back, backflip'], ['pre', 'Preload'], ['clutch', 'Clutch'], ['nohand', 'Trick: no-hander'], ['cancan', 'Trick: can-can'], ['clicker', 'Trick: heel clicker'], ['stretch', 'Trick: full stretch'], ['reset', 'Reset'], ['cam', 'Change camera'], ['song', 'Next song'], ['music', 'Music on or off'], ['pause', 'Pause']];
+  const rest = { reset: ['KeyR'], cam: ['KeyC'], song: ['KeyN'], music: ['KeyM'], pause: ['KeyP'] };
+  const KEYS = {
+    'WASD': { gas: ['KeyW'], brake: ['KeyS'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], fwd: ['ArrowUp'], back: ['ArrowDown'], pre: ['Space'], clutch: ['ShiftLeft', 'ShiftRight'], nohand: ['KeyQ'], cancan: ['KeyE'], clicker: ['KeyF'], stretch: ['KeyX'], ...rest },
+    'Arrow keys': { gas: ['ArrowUp'], brake: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], fwd: ['KeyW'], back: ['KeyS'], pre: ['Space'], clutch: ['ShiftLeft', 'ShiftRight'], nohand: ['KeyA'], cancan: ['KeyD'], clicker: ['KeyQ'], stretch: ['KeyE'], ...rest },
+    'Right side': { gas: ['KeyI'], brake: ['KeyK'], left: ['KeyJ'], right: ['KeyL'], fwd: ['KeyT'], back: ['KeyG'], pre: ['Space'], clutch: ['ShiftRight', 'ShiftLeft'], nohand: ['KeyU'], cancan: ['KeyO'], clicker: ['KeyH'], stretch: ['Semicolon'], ...rest },
+    'One hand': { auto: true, gas: ['KeyW'], brake: ['KeyS'], left: ['KeyA'], right: ['KeyD'], fwd: ['KeyZ'], back: ['KeyX'], pre: ['Space'], clutch: ['ShiftLeft'], nohand: ['KeyQ'], cancan: ['KeyE'], clicker: ['KeyF'], stretch: ['KeyV'], reset: ['KeyR'], cam: ['KeyC'], song: ['Digit2'], music: ['Digit1'], pause: ['Tab'] },
+  };
+  const PADS = { 'Triggers': { gas: 7, brake: 6, pre: 0, clutch: 4, reset: 8, cam: 3, pause: 9 }, 'Face buttons': { gas: 0, brake: 2, pre: 5, clutch: 4, reset: 8, cam: 3, pause: 9 }, 'Bumpers': { gas: 5, brake: 4, pre: 0, clutch: 2, reset: 8, cam: 3, pause: 9 } };
+  const clone = o => JSON.parse(JSON.stringify(o)), C = { ACTIONS, keys: clone(KEYS.WASD), pad: { ...PADS.Triggers }, kp: 'WASD', pp: 'Triggers', auto: false, sens: 1, touch: 'auto', swap: false, rumble: true, changed: () => { } };
+  const FIELDS = ['keys', 'pad', 'kp', 'pp', 'auto', 'sens', 'touch', 'swap', 'rumble']; try { const s = JSON.parse(localStorage.getItem('roost-controls') || '{}'); for (const f of FIELDS) if (s[f] !== undefined) C[f] = s[f]; C.keys = { ...clone(KEYS.WASD), ...C.keys }; } catch { }
+  const keep = () => { try { localStorage.setItem('roost-controls', JSON.stringify(Object.fromEntries(FIELDS.map(f => [f, C[f]])))); } catch { } C.changed(); };
+  C.name = c => ({ ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: 'Space', ShiftLeft: 'Left Shift', ShiftRight: 'Right Shift', ControlLeft: 'Left Ctrl', ControlRight: 'Right Ctrl', AltLeft: 'Left Alt', AltRight: 'Right Alt', Semicolon: ';', Comma: ',', Period: '.', Slash: '/', Quote: "'", BracketLeft: '[', BracketRight: ']', Backslash: '\\', Minus: '-', Equal: '=', Backquote: '`' })[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ');
+  C.key = a => C.name(C.keys[a][0] || 'none'); C.is = (a, code) => C.keys[a].includes(code); C.bound = code => ACTIONS.some(([a]) => C.keys[a].includes(code));
+  const PN = ['A / Cross', 'B / Circle', 'X / Square', 'Y / Triangle', 'Left bumper', 'Right bumper', 'Left trigger', 'Right trigger', 'Back / Share', 'Start / Options', 'Left stick press', 'Right stick press', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right'];
+  C.wait = null; // which box is listening
+  C.pads = () => { try { return navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []; } catch { return []; } };
+  const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), chips = (id, list, cur, f) => { $(id).innerHTML = list.map(x => `<button aria-pressed="${x === cur}">${esc(x)}</button>`).join(''); [...$(id).children].forEach((b, i) => b.onclick = () => { f(list[i]); draw(); keep(); $(id).children[i].focus(); }); };
+  function draw() {
+    chips('kPre', Object.keys(KEYS), C.kp, n => { const { auto, ...k } = clone(KEYS[n]); C.keys = k; C.kp = n; C.auto = !!auto; }); chips('pPre', Object.keys(PADS), C.pp, n => { C.pad = { ...PADS[n] }; C.pp = n; });
+    $('kList').innerHTML = ACTIONS.map(([a, l]) => `<div><span>${l}</span><button data-k="${a}">${C.wait === 'k' + a ? 'Press a key' : C.keys[a].map(C.name).map(esc).join(' or ') || 'Not set'}</button></div>`).join('');
+    $('pList').innerHTML = Object.keys(C.pad).map(a => `<div><span>${ACTIONS.find(x => x[0] === a)[1]}</span><button data-p="${a}">${C.wait === 'p' + a ? 'Press a button' : PN[C.pad[a]] || 'Button ' + C.pad[a]}</button></div>`).join('') + '<div><span>Steer, lean and flip</span><em>Left stick</em></div><div><span>Tricks</span><em>Right stick, four ways</em></div>';
+    for (const b of document.querySelectorAll('#ctl [data-k],#ctl [data-p]')) b.onclick = () => { C.wait = b.dataset.k ? 'k' + b.dataset.k : 'p' + b.dataset.p; draw(); };
+    const p = C.pads()[0]; $('pName').textContent = p ? 'Connected: ' + p.id.replace(/\(.*/, '').trim() : 'No gamepad found yet. Plug one in and press any button on it.';
+    chips('tMode', ['Auto', 'Always on', 'Off'], { auto: 'Auto', on: 'Always on', off: 'Off' }[C.touch], v => C.touch = { Auto: 'auto', 'Always on': 'on', Off: 'off' }[v]);
+    for (const [id, f] of [['cAuto', 'auto'], ['cSwap', 'swap'], ['cRum', 'rumble']]) { $(id).checked = C[f]; $(id).onchange = e => { C[f] = e.target.checked; keep(); }; } $('cSens').value = C.sens; $('cSensV').textContent = Math.round(C.sens * 100) + '%'; $('cSens').oninput = e => { C.sens = +e.target.value; $('cSensV').textContent = Math.round(C.sens * 100) + '%'; keep(); };
+  }
+  const settle = sel => { C.wait = null; draw(); keep(); document.querySelector(sel)?.focus(); };
+  addEventListener('keydown', e => { if (!C.wait) return; e.preventDefault(); e.stopImmediatePropagation(); const a = C.wait.slice(1), pad = C.wait[0] === 'p', sel = `#ctl [data-${C.wait[0]}="${a}"]`; if (e.code !== 'Escape' && !pad) { for (const [x] of ACTIONS) C.keys[x] = C.keys[x].filter(c => c !== e.code); C.keys[a] = [e.code]; C.kp = 'Custom'; } if (!pad || e.code === 'Escape') settle(sel); }, true);
+  C.catchPad = i => { if (!C.wait || C.wait[0] !== 'p') return false; const a = C.wait.slice(1), old = C.pad[a]; for (const x in C.pad) if (C.pad[x] === i) C.pad[x] = old; C.pad[a] = i; C.pp = 'Custom'; settle(`#ctl [data-p="${a}"]`); return true; };
+  C.open = () => { C.wait = null; draw(); $('ctl').hidden = false; $('kPre').children[0].focus(); $('ctl').scrollTop = 0; }; C.close = () => { C.wait = null; $('ctl').hidden = true; (document.querySelector($('pause').hidden ? '#menu [data-ctl]' : '#pause [data-ctl]'))?.focus(); };
+  addEventListener('gamepadconnected', () => { if (!$('ctl').hidden) draw(); }); return C;
+})();

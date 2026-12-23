@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roost County</title>
+<meta name="claude:search" content="Roost County is a 3D off-road racing game in the browser. Ride dirt bikes, quads, buggies and big trucks through stadium supercross, outdoor nationals, waypoint races, open free ride and stunt-arena freestyle, with a career, remappable keys, gamepad and touch controls. Preload the suspension for bigger jumps, use the clutch out of corners, land tricks and flips, and tumble when it goes wrong. Desert, forest, snow and stadium maps, original rock music.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Matthew Dornick">
+<meta name="copyright" content="© 2026 Matthew Dornick. All rights reserved.">
+<meta name="description" content="A free 3D off-road racing and freestyle game. Dirt bikes, quads, buggies and big trucks.">
+<meta name="theme-color" content="#14232b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--ink:#14232b;--plate:#f3ead7;--clay:#d8452b;--hi:#e6ff3f;--teal:#0f6f73}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#c9895b;color:var(--plate);font:16px/1.45 "Saira Semi Condensed",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:italic;font-weight:800;line-height:.95;margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+<div style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,#0a0d0f66)"></div>
+
+<style>
+#menu{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:stretch}
+.side{height:100vh;height:100dvh;background:var(--ink);padding:24px 24px 20px;display:flex;flex-direction:column;gap:14px;clip-path:polygon(0 0,100% 0,calc(100% - 34px) 100%,0 100%);padding-right:52px;min-height:100%}
+.side h1{font-size:clamp(42px,7vh,60px);color:var(--hi)}
+.side p{margin:0;font-size:15px;color:#c8cdc4}
+#events{display:grid;gap:6px;flex:1 1 0;min-height:190px;overflow-y:auto;align-content:start;padding:0 6px;scrollbar-width:thin;scrollbar-color:#56666c transparent}#events button:disabled{opacity:.45;cursor:default}
+#shop{display:grid;gap:6px}#shop p{margin:0;font-size:17px}#shop button{text-align:left;display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center;padding:4px 12px;background:#22353f;border-radius:3px}#shop button:disabled{opacity:.5}#shop b{color:var(--hi)}
+#events .mode{display:grid;text-align:left;padding:8px 14px;background:#22353f;border-radius:3px;transform:skewX(-6deg)}
+#events .mode>*{transform:skewX(6deg)}
+#events b{font:italic 800 22px/1.05 "Saira Extra Condensed",Impact,sans-serif}
+#events span{font-size:14px;color:#b9c3c0}
+#events .mode[aria-pressed=true]{background:var(--clay)}#events .mode[aria-pressed=true] span{color:#fff}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:2px 0 6px}.maps button{text-align:left;min-height:44px;padding:5px 10px;background:#22353f;border-radius:3px;font-size:15px;line-height:1.25}.maps small{display:block;font-size:13px;color:#b9c3c0}.maps button[aria-pressed=true]{background:var(--plate);color:var(--ink);font-weight:600}.maps button[aria-pressed=true] small{color:#4a5a60;font-weight:400}
+#go{background:var(--hi);color:var(--ink);font:italic 800 32px/1 "Saira Extra Condensed",Impact,sans-serif;padding:13px;border-radius:3px;margin-top:auto}
+#go:disabled{background:#56666c;color:#d5dbd6;cursor:wait}
+.pick{align-self:end;justify-self:end;margin:20px;width:min(100% - 40px,430px);background:var(--ink);padding:16px 18px;border-radius:4px;display:grid;gap:12px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row button{flex:1 1 auto;min-height:44px;padding:4px 9px;font-size:15px;background:#22353f;border-radius:3px}
+.row button[aria-pressed=true]{background:var(--plate);color:var(--ink);font-weight:600}
+#kits button{flex:0 0 44px;padding:0;border:3px solid var(--ink);background-origin:border-box!important}#kits button[aria-pressed=true]{border-color:var(--plate)}
+.stat{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:10px;font-size:14px}.stat i{height:8px;background:#22353f;display:block}.stat i::before{content:"";display:block;height:100%;width:var(--v);background:var(--hi)}
+#stats{display:grid;gap:4px}
+.foot,#getIt{display:flex;flex-wrap:wrap;gap:6px}.foot button,#getIt button,#getIt a{flex:1 1 auto;min-height:40px;padding:4px 10px;background:#22353f;border-radius:3px;font-size:15px;color:inherit;text-decoration:none;display:grid;place-items:center}#getIt button{background:var(--teal)}#getIt p{flex-basis:100%;font-size:14px}#getIt p:empty{display:none}.side .by{font-size:14px}
+#ctl{z-index:3}#about{z-index:3}#ctl>div{width:min(100%,860px)}#ctl h3{margin:0 0 8px;font:italic 800 24px/1 "Saira Extra Condensed",Impact,sans-serif}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}.cols section{display:grid;gap:8px;align-content:start}.binds{display:grid;gap:4px}.binds div{display:grid;grid-template-columns:1fr minmax(120px,auto);gap:10px;align-items:center;font-size:15px}.binds button{min-height:36px;padding:2px 10px;background:#22353f;border-radius:3px;font-size:15px}.binds em{font-style:normal;color:#b9c3c0;text-align:center}.opt{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}.opt input{width:20px;height:20px;accent-color:var(--hi)}.opt input[type=range]{width:auto;flex:1}#ctl p,#about p{margin:0;font-size:15px}#about ul{margin:0;padding-left:20px;font-size:15px}#about a{color:var(--hi)}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+@media(max-width:760px){.side{height:auto!important;display:grid!important}#events{height:290px;min-height:0}#menu{display:block}.side{clip-path:none;padding:18px;min-height:0}.side h1{font-size:46px}.pick{margin:0;width:100%;border-radius:0}}
+</style>
+<main id="menu">
+  <div class="side">
+    <h1>Roost County</h1>
+    <p>Bikes, quads, big dirt. Squat on the face, let go at the lip.</p>
+    <div id="events" role="group" aria-label="Mode"></div>
+    <button id="go" disabled>Grading the dirt</button>
+    <div class="foot"><button data-ctl>Controls</button><button data-full>Full screen</button><button data-about>Credits</button></div>
+    <div id="getIt" hidden><button id="install">Install free</button><a id="zip" href="download/roost-county.zip" download>Download zip</a><button id="update" hidden>Update ready, tap to load it</button><p id="appNote"></p></div>
+    <p class="by">Created by Matthew Dornick. © 2026</p>
+  </div>
+  <div class="pick">
+    <div class="row" id="machines" role="group" aria-label="Machine"></div>
+    <div id="stats"></div>
+    <div id="shop" hidden></div>
+    <div class="row"><div class="row" id="kits" role="group" aria-label="Kit color"></div><button data-songs>Add your songs</button></div>
+    <div class="row" id="levels" role="group" aria-label="Rivals"></div>
+  </div>
+</main>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;font-family:"Saira Extra Condensed",Impact,sans-serif;font-weight:600}
+#hud>div{position:absolute}
+.tag{background:var(--ink);padding:6px 16px;transform:skewX(-8deg);border-radius:3px}.tag>*{transform:skewX(8deg)}
+#tl{left:18px;top:16px;display:flex;gap:8px;align-items:stretch}
+#pos{font-size:52px;line-height:1;color:var(--hi)}#pos small{font-size:24px;color:var(--plate)}
+#lap,#clock{font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}
+#map{right:16px;top:16px}#map canvas{width:190px;height:150px;display:block}
+#br{right:20px;bottom:18px;text-align:right}
+#mph{font:italic 800 78px/.85 "Saira Extra Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 var(--ink),0 0 14px #14232b99}#br small{font-size:22px;text-shadow:0 1px 3px var(--ink)}
+#bars{left:50%;bottom:26px;width:240px;margin-left:-120px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 12px;font-size:19px;line-height:1.1;text-shadow:0 1px 3px var(--ink)}
+#bars div{height:12px;background:#14232bcc;transform:skewX(-20deg);overflow:hidden}#bars i{display:block;height:100%;width:0;background:var(--hi)}#rev i{background:var(--clay)}
+#call{left:0;right:0;top:19%;text-align:center;font:italic 800 clamp(34px,6vw,64px)/1 "Saira Extra Condensed",Impact,sans-serif;text-shadow:0 3px 0 var(--ink),0 0 18px #14232baa}
+#call small{display:block;font-size:.5em;color:var(--hi);margin-top:6px}
+#arrow{left:50%;top:14px;margin-left:-32px}#song{left:18px;bottom:76px;font-size:20px;text-shadow:0 1px 4px var(--ink)}
+#tip{left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);padding:8px 18px;font:16px/1.35 "Saira Semi Condensed",sans-serif;border-radius:3px;text-align:center;width:max-content;max-width:90vw}
+kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);color:var(--ink);padding:0 7px;border-radius:3px;white-space:nowrap}
+#pauseBtn{position:absolute;pointer-events:auto;left:18px;bottom:18px;min-height:44px;padding:0 16px;background:var(--ink);border-radius:3px;font:15px "Saira Semi Condensed",sans-serif}
+#touch{position:fixed;inset:0;pointer-events:none}#touch button{position:absolute;pointer-events:auto;width:70px;height:70px;border-radius:50%;background:#14232bb8;font-weight:600;font-size:14px;border:2px solid #f3ead788;touch-action:none}#touch button.on{background:var(--clay)}
+@media(pointer:coarse){#pauseBtn{left:50%;top:14px;bottom:auto;transform:translateX(-50%)}#br{bottom:auto;top:130px}#mph{font-size:46px}#map canvas{width:120px;height:94px}#tip{bottom:200px}}
+.sheet{position:fixed;inset:0;display:grid;place-items:center;background:#14232b8c;overflow:auto;padding:16px;touch-action:pan-y}
+.sheet>div{background:var(--ink);padding:24px 28px;border-radius:4px;width:min(100%,560px);display:grid;gap:16px}
+.sheet h2{font-size:46px;color:var(--hi)}
+.sheet table{border-collapse:collapse;width:100%;font-size:17px}.sheet td{padding:5px 8px;font-variant-numeric:tabular-nums}.sheet td:last-child{text-align:right}.sheet tr.me{background:var(--clay)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;align-items:center;margin:0}.keys dd{margin:0}
+</style>
+<section id="hud" hidden>
+  <div id="tl"><div class="tag" id="posTag"><div id="pos"></div></div><div class="tag"><div id="lap"></div><div id="clock"></div></div></div>
+  <div id="map"><canvas width="380" height="300"></canvas></div>
+  <div id="call" role="status"></div>
+  <div id="tip" hidden></div>
+  <div id="arrow" hidden><svg width="64" height="64" viewBox="-32 -32 64 64"><path d="M0-26 20 18 0 8-20 18Z" fill="#e6ff3f" stroke="#14232b" stroke-width="4" stroke-linejoin="round"/></svg></div>
+  <div id="song"></div>
+  <div id="bars"><span>Preload</span><div id="pre"><i></i></div><span>Clutch</span><div id="rev"><i></i></div></div>
+  <div id="br"><div id="mph">0</div><small>mph</small></div>
+  <button id="pauseBtn">Pause</button>
+</section>
+<section id="touch" hidden></section>
+<section class="sheet" id="pause" hidden><div>
+  <h2>Paused</h2>
+  <dl class="keys" id="keyList"></dl>
+  <div class="row"><button id="resume">Keep riding</button><button id="restart">Restart</button><button id="snd">Sound on</button><button id="mus">Music on</button><button id="nextSong">Next song</button><button data-songs>Add your songs</button><button id="clearSongs" hidden>Remove my songs</button><button id="gfx">Graphics: high</button><button data-ctl>Controls</button><button data-full>Full screen</button><button id="quit">Menu</button></div>
+  <p id="songNote" style="margin:0;font-size:15px">Pick music files from your computer. They stay in this browser and play instead of the built-in songs.</p>
+  <input type="file" id="songFiles" accept="audio/*,.mp3,.m4a,.flac,.ogg,.wav" multiple hidden>
+</div></section>
+<section class="sheet" id="ctl" hidden><div>
+  <h2>Controls</h2>
+  <div class="cols">
+    <section><h3>Keyboard</h3><div class="row" id="kPre" role="group" aria-label="Keyboard layout"></div><p>Click a key to change it. One hand holds the gas for you.</p><div class="binds" id="kList"></div></section>
+    <section><h3>Gamepad</h3><p id="pName"></p><div class="row" id="pPre" role="group" aria-label="Gamepad layout"></div><div class="binds" id="pList"></div><label class="opt"><input type="checkbox" id="cRum">Vibrate on landings and crashes</label>
+      <h3 style="margin-top:10px">Touch buttons</h3><div class="row" id="tMode" role="group" aria-label="Touch buttons"></div><label class="opt"><input type="checkbox" id="cSwap">Swap left and right sides</label>
+      <h3 style="margin-top:10px">Riding</h3><label class="opt"><input type="checkbox" id="cAuto">Automatic gas</label><label class="opt">Steering <input type="range" id="cSens" min=".6" max="1.25" step=".05"><span id="cSensV"></span></label></section>
+  </div>
+  <div class="row"><button id="ctlDone">Done</button></div>
+</div></section>
+<section class="sheet" id="about" hidden><div>
+  <h2>Roost County</h2>
+  <p><b>Created by Matthew Dornick.</b> © 2026 Matthew Dornick. All rights reserved.</p>
+  <p>An original game. Its tracks, riders, machines, sponsors and songs are made up.</p>
+  <p>You may play it free, install it, and share a link to it. Please don't sell it, copy its code or art into something else, or remove the credits without written permission.</p>
+  <p>Your progress, controls and any songs you add stay in this browser. The game collects nothing about you.</p>
+  <ul><li>3D drawing by three.js, © 2010-2023 three.js authors, MIT License</li><li>Saira typefaces by Omnibus-Type, SIL Open Font License 1.1</li></ul>
+  <div class="row"><button id="aboutDone">Close</button><button id="wipe">Erase my progress</button></div>
+</div></section>
+<section class="sheet" id="results" hidden><div><h2 id="rTitle"></h2><p id="rText" style="margin:0"></p><table id="rTable"></table><div class="row"><button id="again">Ride again</button><button id="toMenu">Menu</button></div></div></section>
+
+<script src="lib/three.min.js"></script>
+<script src="world.js"></script>
+<script src="look.js"></script>
+<script src="rider.js"></script>
+<script src="gear.js"></script>
+<script src="heavy.js"></script>
+<script src="music.js"></script>
+<script src="jukebox.js"></script>
+<script src="scenery.js"></script>
+<script src="controls.js"></script>
+<script src="main.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

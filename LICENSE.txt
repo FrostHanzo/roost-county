@@ -1,0 +1,12 @@
+Roost County
+Created by Matthew Dornick. © 2026 Matthew Dornick. All rights reserved.
+
+You may play the game free, install it for yourself, and share a link to it.
+You may not sell it, copy its code, art, tracks or music into other work, publish
+your own copy, or remove these credits without written permission.
+
+This code can be viewed publicly so the game can be hosted. That does not grant a
+license to copy or reuse it. Parts by other people are listed in THIRD_PARTY.txt
+and keep their own licenses.
+
+The game is provided as is, with no warranty.

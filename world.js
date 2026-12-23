@@ -1,0 +1,186 @@
+// Roost County: terrain, tracks and scenery. Everything the wheels touch is one height grid.
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash2(x, z) { let n = Math.imul(x, 374761393) + Math.imul(z, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; }
+function noise(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z), u = x - xi, v = z - zi, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v);
+  return lerp(lerp(hash2(xi, zi), hash2(xi + 1, zi), a), lerp(hash2(xi, zi + 1), hash2(xi + 1, zi + 1), a), b) * 2 - 1;
+}
+const fbm = (x, z, o) => { let s = 0, a = 1, n = 0; for (let i = 0; i < o; i++) { s += noise(x, z) * a; n += a; a *= .5; x = x * 2.03 + 17; z = z * 2.03 - 9; } return s / n; };
+
+/* ---------- jump shapes: list of [length, end height, curve] ---------- */
+const rep = (n, a) => Array.from({ length: n }, () => a).flat();
+const J = {
+  table: (h = 2.4, flat = 10) => [[h * 3.7, h, 'k'], [flat, h, 'l'], [h * 4.6, 0, 'c']],
+  double: (h = 2.2, gap = 7) => [[h * 3.6, h, 'k'], [2.5, .4, 'c'], [gap, .4, 'l'], [2.5, h, 'c'], [h * 4.4, 0, 'c']],
+  triple: (h = 2.6) => [[h * 3.2, h, 'k'], [2.5, .5, 'c'], [4, .5, 'l'], [2, 1.3, 'c'], [2, .5, 'c'], [4, .5, 'l'], [2.5, h - .1, 'c'], [h * 4.4, 0, 'c']],
+  whoops: (n = 9, h = .7, p = 2.3) => rep(n, [[p, h, 'c'], [p, 0, 'c']]),
+  rollers: (n = 4, h = 1.3) => rep(n, [[4.6, h, 'c'], [4.6, 0, 'c']]),
+  stepup: (h = 3) => [[h * 3, h, 'k'], [2.5, h * .55, 'c'], [6, h * .55, 'l'], [3, h * 1.25, 'c'], [12, h * 1.25, 'l'], [h * 6, 0, 'c']],
+  kicker: (h = 3.2) => [[h * 2.8, h, 'k'], [1.8, 0, 'c']],
+};
+function prof(segs, u) {
+  if (u <= 0) return 0;
+  let h = 0;
+  for (const [l, e, k] of segs) {
+    if (u <= l) { const t = u / l; return h + (e - h) * (k === 'k' ? Math.pow(t, 1.5) : k === 'c' ? t * t * (3 - 2 * t) : k === 'd' ? 1 - Math.pow(1 - t, 1.5) : t); }
+    u -= l; h = e;
+  }
+  return 0;
+}
+
+/* ---------- a loop of straights and arcs, sampled every metre ---------- */
+function makeTrack(def) {
+  const P = def.points, n = P.length, raw = [];
+  for (let i = 0; i < n; i++) {
+    const A = P[(i + n - 1) % n], C = P[i], B = P[(i + 1) % n], r0 = C[2] || def.radius;
+    const la = Math.hypot(A[0] - C[0], A[1] - C[1]), lb = Math.hypot(B[0] - C[0], B[1] - C[1]);
+    const d1 = [(A[0] - C[0]) / la, (A[1] - C[1]) / la], d2 = [(B[0] - C[0]) / lb, (B[1] - C[1]) / lb];
+    const phi = Math.acos(clamp(d1[0] * d2[0] + d1[1] * d2[1], -1, 1));
+    let t = r0 / Math.tan(phi / 2); t = Math.min(t, la * .5, lb * .5); const r = t * Math.tan(phi / 2);
+    const bx = d1[0] + d2[0], bz = d1[1] + d2[1], bl = Math.hypot(bx, bz) || 1, cd = r / Math.sin(phi / 2);
+    const cx = C[0] + bx / bl * cd, cz = C[1] + bz / bl * cd;
+    const a1 = Math.atan2(C[1] + d1[1] * t - cz, C[0] + d1[0] * t - cx), a2 = Math.atan2(C[1] + d2[1] * t - cz, C[0] + d2[0] * t - cx), da = wrapA(a2 - a1);
+    const m = Math.max(3, Math.ceil(Math.abs(da) * r / .5));
+    for (let k = 0; k <= m; k++) raw.push([cx + Math.cos(a1 + da * k / m) * r, cz + Math.sin(a1 + da * k / m) * r]);
+  }
+  const cum = [0]; for (let i = 1; i <= raw.length; i++) { const a = raw[i - 1], b = raw[i % raw.length]; cum.push(cum[i - 1] + Math.hypot(a[0] - b[0], a[1] - b[1])); }
+  const len = cum[raw.length], N = Math.round(len); let k = 0, x = [], z = [];
+  // begin where the first corner has ended, plus the start offset
+  const off = cum[raw.findIndex((p, i) => { const q = raw[(i + 1) % raw.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 5; })] + def.start;
+  for (let i = 0; i < N; i++) {
+    const s = (off + i * len / N) % len; k = 0; let lo = 0, hi = raw.length; while (hi - lo > 1) { const m = lo + hi >> 1; cum[m] <= s ? lo = m : hi = m; } k = lo;
+    const t = (s - cum[k]) / (cum[k + 1] - cum[k] || 1), a = raw[k], b = raw[(k + 1) % raw.length]; x.push(lerp(a[0], b[0], t)); z.push(lerp(a[1], b[1], t));
+  }
+  const yaw = x.map((_, i) => Math.atan2(x[(i + 1) % N] - x[(i + N - 1) % N], z[(i + 1) % N] - z[(i + N - 1) % N]));
+  const c0 = yaw.map((_, i) => wrapA(yaw[(i + 2) % N] - yaw[(i + N - 2) % N]) / 4);
+  const curv = c0.map((_, i) => { let s = 0; for (let j = -5; j <= 5; j++) s += c0[(i + j + N) % N]; return s / 11; });
+  const T = { x, z, yaw, curv, N, w: def.width, open: def.open, feats: [] };
+  T.near = (px, pz) => { let b = 0, bd = 1e9; for (let i = 0; i < N; i++) { const d = (x[i] - px) ** 2 + (z[i] - pz) ** 2; if (d < bd) { bd = d; b = i; } } return b; };
+  for (const [px, pz, segs] of def.features) { const l = segs.reduce((a, s) => a + s[0], 0); T.feats.push({ s: T.near(px, pz), len: l, segs }); }
+  T.feat = s => { let h = 0; for (const f of T.feats) { let u = s - f.s; if (u < -N / 2) u += N; if (u > 0 && u < f.len) h += prof(f.segs, u); } return h; };
+  return T;
+}
+
+/* ---------- venues ---------- */
+const ARENA = { W: 236, D: 124, cell: .62, arena: true, floor: [112, 52] };
+const legs = P => P.flatMap(([x, z], i) => { const [a, b] = P[(i + 1) % P.length], l = Math.hypot(a - x, b - z), at = t => [lerp(x, a, t), lerp(z, b, t)]; return l < 170 ? [] : l < 270 ? [[...at(.36), i % 2 ? J.double(4, 9) : J.table(4.6, 16)]] : [[...at(.26), J.table(5, 18)], [...at(.58), i % 2 ? J.rollers(4, 1.8) : J.double(4.2, 11)]]; });
+const WAY1 = [[-300, -250], [-60, -330], [180, -300], [330, -120], [240, 60], [340, 260], [120, 330], [-20, 180], [-220, 310], [-360, 120], [-210, -40]], WAY2 = [[-320, -100], [-180, -330], [80, -260], [300, -340], [380, -60], [200, 60], [330, 300], [200, 425], [-200, 425], [-330, 220]];
+// stunt arenas: wood ramps, things to clear, curved walls
+const gap = (l, h, g) => [[l, h, 'k'], [1, 0, 'c'], [g, 0, 'l'], [1, h, 'c'], [l, 0, 'd']], table = (l, h, f) => [[l, h, 'k'], [f, h, 'l'], [l, 0, 'd']];
+const STUNT = { ...ARENA, cell: .5, night: true, bowl: 4.2, base: () => 0, pal: { a: '#6f5541', b: '#7d6048', t: '#6b4c35', hi: '#93704f' } };
+const VENUES = {
+  sx: { ...ARENA, name: 'Foundry Dome', night: true, laps: 3, track: {
+    width: 5.6, radius: 11, start: 34,
+    points: [[-92, 33], [92, 33], [92, 11], [-58, 11], [-58, -11], [92, -11], [92, -33], [-92, -33]],
+    features: [[-28, 33, J.triple(2.6)], [22, 33, J.table(2.2, 8)], [74, 11, J.whoops(10)], [16, 11, J.double(2.1, 6)], [-14, 11, J.rollers(2, 1.1)],
+      [-38, -11, J.double(2.2, 7)], [4, -11, J.triple(2.7)], [52, -11, J.table(2, 7)], [70, -33, J.stepup(2.2)], [14, -33, J.whoops(8, .65)], [-34, -33, J.table(2.6, 10)], [-92, -16, J.rollers(3, 1.1)]] },
+    base: () => 0 },
+  mx: { W: 520, D: 420, cell: 1, name: 'Juniper Wash', laps: 2, track: {
+    width: 6.6, radius: 20, start: 60,
+    points: [[-190, 130], [110, 130, 34], [200, 70, 30], [200, -50], [118, -50, 18], [118, 48, 18], [28, 48, 18], [28, -84, 18], [150, -100, 18], [205, -160, 24], [-120, -160, 24], [-120, -66, 18], [-46, -66, 16], [-46, 56, 18], [-190, 56, 24]],
+    features: [[-90, 130, J.table(3, 14)], [-30, 130, J.double(2.6, 9)], [30, 130, J.whoops(7, .7, 2.8)], [200, 44, J.stepup(3)], [118, -26, J.double(2.4, 8)], [96, 48, J.rollers(4, 1.3)], [28, 22, J.table(3.4, 16)], [28, -34, J.triple(2.8)],
+      [56, -88, J.rollers(5, 1.2)], [160, -160, J.table(3.6, 18)], [96, -160, J.whoops(10, .75, 2.8)], [18, -160, J.triple(3)], [-48, -160, J.table(3, 12)], [-46, -40, J.double(2.6, 9)], [-46, 6, J.stepup(2.4)], [-84, 56, J.table(3, 14)], [-140, 56, J.rollers(3, 1.3)]] },
+    base: (x, z) => fbm(x / 95 + 3, z / 95, 3) * 15 + 5 },
+  free: { W: 1000, D: 1000, cell: 2, name: 'Palomino Basin', spawn: [0, 0, 0],
+    base: (x, z) => { const r = Math.hypot(x, z), out = smooth(60, 240, r);
+      const hills = fbm(x / 130 + 9, z / 130 + 4, 3) * 34 * out, mesa = smooth(.12, .3, noise(x / 190 - 5, z / 190 + 2)) * 17 * out;
+      const dune = z > 60 ? Math.abs(Math.sin(x / 23 + noise(x / 60, z / 60) * 2)) * 6 * smooth(120, 260, z) : 0;
+      return hills + mesa + dune + 4; },
+    mounds: [[0, 40, 0, J.table(5, 18), 10], [60, 10, 1.57, J.table(6, 22), 10], [-60, 0, -1.57, J.stepup(5), 10], [0, -50, 3.14, J.double(5, 14), 10], [45, -55, 2.4, J.table(7.5, 26), 11], [-50, 60, -.8, J.table(8, 30), 11],
+      [220, 40, 1.2, J.table(9, 34), 13], [-240, 90, -1.3, J.table(9, 34), 13], [120, -230, 2.6, J.stepup(7), 12], [-160, -220, -2.5, J.double(7, 22), 12], [60, 300, .2, J.table(10, 38), 14], [-330, -60, -1.6, J.table(10, 36), 14], [330, -180, 2.1, J.table(10, 36), 14], [260, 290, .7, J.stepup(8), 13]] },
+  sx2: { ...ARENA, name: 'Harbor Pavilion', night: true, laps: 3, tint: ['#4b2a24', '#7d2f24', '#a13a28'], pal: { a: '#7a6047', b: '#86694c', t: '#7d5f42', hi: '#a5835d' }, track: { width: 5.6, radius: 11, start: 28,
+    points: [[-92, 33], [92, 33], [92, -33], [62, -33], [62, 6], [30, 6], [30, -33], [-2, -33], [-2, 6], [-34, 6], [-34, -33], [-92, -33]],
+    features: [[-40, 33, J.triple(2.6)], [8, 33, J.table(2.2, 8)], [40, 33, J.whoops(8)], [92, 20, J.table(2.2, 8)], [62, -20, J.rollers(1, 1.4)], [30, -5, J.rollers(1, 1.4)], [-2, -20, J.rollers(1, 1.4)], [-34, -5, J.rollers(1, 1.4)], [-46, -33, J.table(2.2, 8)], [-92, -20, J.double(2.2, 6)]] }, base: () => 0 },
+  mx2: { W: 520, D: 420, cell: 1, name: 'Timberline', laps: 2, trees: 620, pine: .8, lush: .35, far: '#667048', pal: { a: '#7d6a4a', b: '#55703a', dry: '#7d8748', t: '#5b3d28', hi: '#82603f', rock: '#7d776c' }, track: { width: 6.6, radius: 20, start: 60,
+    points: [[-200, -150], [130, -150, 34], [205, -80, 30], [205, 150, 30], [110, 150, 22], [110, 0, 20], [40, 0, 20], [40, 150, 20], [-60, 150, 20], [-60, -30, 20], [-130, -30, 18], [-130, 120, 20], [-200, 120, 20]],
+    features: [[-100, -150, J.table(3.2, 14)], [-46, -150, J.triple(2.8)], [10, -150, J.whoops(8, .7, 2.8)], [64, -150, J.double(2.2, 7)], [205, -36, J.stepup(3)], [205, 40, J.table(3.4, 14)], [205, 90, J.rollers(3)], [110, 118, J.double(2.4, 8)], [110, 72, J.table(2.8, 10)], [40, 28, J.whoops(8, .7, 2.8)], [40, 84, J.table(2.6, 8)], [14, 150, J.double(2.2, 6)], [-60, 122, J.triple(2.8)], [-60, 72, J.stepup(2.4)], [-130, 0, J.table(3, 12)], [-130, 50, J.rollers(4)], [-200, 88, J.table(3.4, 16)], [-200, 30, J.double(2.6, 9)], [-200, -26, J.triple(3)], [-200, -84, J.rollers(3)]] },
+    base: (x, z) => fbm(x / 110 - 8, z / 110 + 5, 3) * 19 + 7 },
+  mx3: { W: 520, D: 420, cell: 1, name: 'Red Kettle', laps: 2, trees: 70, pine: .1, lush: -.35, far: '#a06a48', pal: { a: '#b8754a', b: '#a98a58', dry: '#b99a68', t: '#93492b', hi: '#c07a4d', rock: '#a9573a' }, track: { width: 6.6, radius: 24, start: 40,
+    points: [[-120, 110, 30], [40, 150, 40], [190, 110, 40], [190, 10, 24], [70, 30, 22], [60, -50, 20], [195, -90, 24], [150, -165, 24], [-30, -120, 30], [-150, -160, 30], [-205, -90, 24], [-190, 0, 40]],
+    features: [[-28, 133, J.table(3.4, 14)], [94, 136, J.double(2.6, 9)], [190, 78, J.table(2.4, 7)], [150, 17, J.rollers(4)], [95, -60, J.stepup(2.6)], [110, -155, J.table(4, 20)], [38, -137, J.whoops(8, .7, 2.8)], [-58, -129, J.double(2.6, 8)], [-203, -72, J.table(2.6, 9)], [-176, 22, J.rollers(4)]] },
+    base: (x, z) => { const n = fbm(x / 90 + 21, z / 90 - 2, 3), b = noise(x / 62 + 9, z / 62); return n * 16 + smooth(.22, .34, b) * 13 + smooth(.42, .52, b) * 11 + 5; } },
+  mx4: { W: 520, D: 420, cell: 1, name: 'Whitecap Pass', laps: 2, trees: 420, pine: 1, lush: -3, snow: true, far: '#d5dde4', dust: [.9, .93, .97], pal: { a: '#e9eef3', b: '#d5dee6', dry: '#e9eef3', t: '#8d7a69', hi: '#cfc8c0', rock: '#7b7d82' }, track: { width: 6.8, radius: 22, start: 40,
+    points: [[-200, 150], [-40, 150, 26], [0, 90, 26], [60, 150, 30], [200, 150, 30], [200, 20, 26], [110, 0, 26], [110, -70, 20], [200, -90, 22], [200, -160, 22], [20, -160, 30], [-10, -70, 26], [-70, -70, 20], [-85, -160, 22], [-200, -160, 26], [-200, -20, 24], [-120, 10, 24], [-120, 80, 20], [-200, 90, 20]],
+    features: [[-106, 150, J.table(3, 14)], [92, 150, J.triple(3)], [200, 112, J.stepup(3)], [176, -160, J.table(3.6, 16)], [118, -160, J.double(2.6, 9)], [-104, -160, J.table(3, 12)], [-200, -126, J.whoops(9, .7, 2.8)]] },
+    base: (x, z) => fbm(x / 120 + 31, z / 120, 3) * 24 + 9 },
+  way: { W: 1000, D: 1000, cell: 2, name: 'Basin Run', laps: 1, big: true, gates: 14, track: { open: true, width: 9, radius: 45, start: 30, points: WAY1, features: legs(WAY1) }, base: null },
+  free2: { W: 1000, D: 1000, cell: 2, name: 'Cinder Flats', spawn: [0, 0, Math.PI], big: true, trees: 40, pine: 0, lush: -.5, dusk: 1, far: '#6d5a50', dust: [.5, .43, .4], pal: { a: '#6b5b52', b: '#8a765c', dry: '#8f7a5c', t: '#54433a', hi: '#7a6253', rock: '#433a38' },
+    base: (x, z) => { const r = Math.hypot(x, z), q = Math.hypot(x, z - 235), out = smooth(50, 150, r), cone = 62 * smooth(165, 48, q) - 34 * smooth(46, 12, q); return fbm(x / 140 - 4, z / 140 + 8, 3) * 20 * out + Math.pow(Math.abs(Math.sin(x / 31 + z / 90 + noise(x / 70, z / 70) * 2.2)), 1.6) * 8 * out * smooth(150, 185, q) + cone + 5; },
+    mounds: [[0, -45, 3.14, J.table(6, 22), 11], [55, 0, 1.57, J.double(6, 18), 11], [-55, 0, -1.57, J.table(7, 26), 11], [40, 55, .7, J.stepup(5), 10], [240, -80, 1.8, J.table(10, 38), 14], [-250, -140, -2.2, J.table(10, 38), 14], [0, -260, 3, J.double(8, 26), 13], [-300, 200, -.6, J.table(9, 34), 13], [300, 200, .5, J.stepup(8), 13]] },
+  way2: { W: 1000, D: 1000, cell: 2, name: 'Crater Loop', laps: 1, big: true, gates: 14, track: { open: true, width: 9, radius: 45, start: 30, points: WAY2, features: legs(WAY2) }, base: null },
+  yard: { ...STUNT, name: 'Ironyard Arena', spawn: [-50, 0, Math.PI / 2], tint: ['#2b2f3a', '#3d3f66', '#4a4d7a'],
+    mounds: [[-23, 0, 1.57, [[15, 5.4, 'k'], [16, 5.4, 'l'], [15, 0, 'd']], 7, 1], [-23.6, 29, 1.57, gap(12, 4.2, 21.2), 5, 1], [-28, -29, 1.57, [[10, 2.6, 'k'], [10, 2.6, 'l'], [8, 5, 'k'], [12, 5, 'l'], [16, 0, 'd']], 5, 1], [70, -15, 0, table(10, 3.4, 10), 4, 1, 8], [-70, -15, 0, table(10, 3.4, 10), 4, 1, 8]],
+    yard: { sign: ['IRONYARD', '#2a2c52'], obs: [['bus', -8, 29, 6, 3.2]], rings: [[0, 11.4, 0, 4.6], [0, 9.6, 29, 4.4], [0, 9.4, -29, 4]], fire: [[-8, 8.4], [8, 8.4], [-8, -8.4], [8, -8.4], [-12, 36], [12, 36], [-12, 22], [12, 22]], tires: [[-48, 20], [48, 20], [-48, -20], [48, -20]] } },
+  dock: { ...STUNT, name: 'Container Quay', spawn: [-58, 0, Math.PI / 2], tint: ['#1c3236', '#22626a', '#2d6d70'], pal: { a: '#5f5a55', b: '#6c6660', t: '#5b5049', hi: '#84786d' },
+    mounds: [[-33.5, 0, 1.57, [[10, 2.6, 'k'], [9, 2.6, 'l'], [7, 4.6, 'k'], [15, 4.6, 'l'], [7, 2.6, 'd'], [9, 2.6, 'l'], [10, 0, 'd']], 7, 1], [-27, -31, 1.57, gap(13, 4.6, 26), 5, 1], [-60, 31, 1.57, gap(10, 3.3, 12), 5, 1], [26, 31, 1.57, gap(10, 3.3, 12), 5, 1], [76, -12, 0, table(9, 3, 6), 4, 1, 8], [-76, -12, 0, table(9, 3, 6), 4, 1, 8]],
+    yard: { sign: ['CONTAINER QUAY', '#143b40'], obs: [['box', -9.6, -31, 7, 3.2], ['box', -46.2, 31, 3, 3.2], ['box', 39.8, 31, 3, 3.2]], stacks: [[-12, 16.6], [12, 16.6], [-12, -16.6], [12, -16.6]], rings: [[0, 10.4, 0, 4.4], [0, 10.6, -31, 4.6], [-43, 8.4, 31, 3.9], [43, 8.4, 31, 3.9]], fire: [[-13, -24], [13, -24], [-13, -38], [13, -38], [-34, 8.6], [34, 8.6], [-34, -8.6], [34, -8.6]], tires: [[-54, -18], [54, -18], [0, 41]] } },
+  lumber: { ...STUNT, name: 'Sawdust Bowl', spawn: [-40, 0, Math.PI / 2], tint: ['#3a2c1c', '#7a4f20', '#8a6a2e'], pal: { a: '#a17a4a', b: '#b08a56', t: '#8b6338', hi: '#c49a62' }, hill: [0, 0, 22, 5, 6.6],
+    mounds: [[-21, 32.5, 1.57, gap(12, 4, 16), 4.5, 1], [-21, -32.5, 1.57, gap(12, 4, 16), 4.5, 1], [78, -19, 0, gap(11, 3.8, 14), 5, 1], [-78, -19, 0, gap(11, 3.8, 14), 5, 1]],
+    yard: { sign: ['SAWDUST BOWL', '#4a2f14'], obs: [['log', -5.1, 32.5, 4, 3.4], ['log', -5.1, -32.5, 4, 3.4], ['logx', 78, -3.4, 3, 3.4], ['logx', -78, -3.4, 3, 3.4]], rings: [[0, 13, 0, 5], [0, 9.4, 32.5, 4.2], [0, 9.4, -32.5, 4.2], [78, 9.2, 0, 4, 1], [-78, 9.2, 0, 4, 1]], fire: [[-9, 26], [9, 26], [-9, -26], [9, -26], [71, 9], [71, -9], [-71, 9], [-71, -9]], tires: [[36, 22], [-36, 22], [36, -22], [-36, -22]] } },
+  thunder: { ...STUNT, name: 'Thunder Hall', spawn: [-88, 0, Math.PI / 2], tint: ['#331a33', '#6a2b57', '#74355f'], pal: { a: '#584640', b: '#66524a', t: '#4f3b34', hi: '#7f665a' },
+    mounds: [[-31, 0, 1.57, gap(17, 6.4, 26), 7, 1], ...[-26, 26].flatMap(z => [-45, -9.75, 25.5].map(x => [x, z, 1.57, table(9, 3.6, 1.5), 5, 1])), [82, -13, 0, table(10, 3, 6), 3.5, 1, 6]],
+    yard: { sign: ['THUNDER HALL', '#3b1535'], obs: [['bus', -9.6, 0, 7, 3.2]], rings: [[0, 14, 0, 5], ...[-26, 26].flatMap(z => [-35.25, 0, 35.25].map(x => [x, 8.6, z, 3.7]))], fire: [[-14, 9], [14, 9], [-14, -9], [14, -9], [-17.5, 34], [17.5, 34], [-17.5, -34], [17.5, -34]], tires: [[-60, 14], [62, 14], [-60, -14], [62, -14]] } },
+  park: { ...ARENA, name: 'Foundry Dome', night: true, spawn: [-96, 0, Math.PI / 2], base: () => 0,
+    mounds: [[-66, 0, 1.57, J.table(4.4, 13), 7], [34, 0, 1.57, J.table(4.8, 13), 7], [66, 30, -1.57, J.table(4, 12), 6], [-10, 30, -1.57, J.triple(3.6), 6], [66, -30, -1.57, J.stepup(3.2), 6], [-10, -30, -1.57, J.table(4.4, 14), 6]] },
+};
+
+VENUES.free.big = true; for (const [a, b] of [['way', 'free'], ['way2', 'free2']]) for (const k in VENUES[b]) if (!['name', 'mounds', 'spawn'].includes(k)) VENUES[a][k] ??= VENUES[b][k];
+
+/* ---------- height grid ---------- */
+function buildGrid(id) {
+  const V = VENUES[id], { W, D, cell } = V, nx = Math.round(W / cell) + 1, nz = Math.round(D / cell) + 1, H = new Float32Array(nx * nz), M = new Float32Array(nx * nz), L = new Float32Array(nx * nz).fill(99);
+  let SS = null; const T = V.track ? makeTrack(V.track) : null, x0 = -W / 2, z0 = -D / 2;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const x = x0 + i * cell, z = z0 + j * cell; let h = V.base(x, z);
+    if (!V.arena) { const e = Math.min(x - x0, W / 2 - x, z - z0, D / 2 - z); h = Math.max(h, -3) * smooth(0, 50, e) + fbm(x / 7, z / 7, 2) * .22; }
+    H[j * nx + i] = h;
+  }
+  if (T) {
+    const w = T.w, R = w + 12, near = new Float32Array(nx * nz).fill(1e9), S = SS = new Float32Array(nx * nz);
+    let b = T.x.map((x, i) => V.arena ? 0 : V.base(x, T.z[i]));
+    for (let k = 0; k < 3; k++) b = b.map((_, i) => { let s = 0; for (let j = -12; j <= 12; j++) s += b[(i + j + T.N) % T.N]; return s / 25; });
+    T.base = b;
+    for (let q = 0; q < T.N; q++) {
+      const px = T.x[q], pz = T.z[q], i0 = Math.max(0, Math.floor((px - R - x0) / cell)), i1 = Math.min(nx - 1, Math.ceil((px + R - x0) / cell)), j0 = Math.max(0, Math.floor((pz - R - z0) / cell)), j1 = Math.min(nz - 1, Math.ceil((pz + R - z0) / cell)), sy = Math.sin(T.yaw[q]), cy = Math.cos(T.yaw[q]);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const dx = x0 + i * cell - px, dz = z0 + j * cell - pz, d = dx * dx + dz * dz, id = j * nx + i;
+        if (d < near[id]) { near[id] = d; S[id] = q + clamp(dx * sy + dz * cy, -1, 1); L[id] = Math.sign(dx * cy - dz * sy || 1) * Math.sqrt(d); }
+      }
+    }
+    for (let id = 0; id < H.length; id++) if (near[id] < R * R) {
+      const s = (S[id] + T.N) % T.N, q = Math.floor(s), f = s - q, l = L[id], al = Math.abs(l), q2 = (q + 1) % T.N;
+      const k = lerp(T.curv[q], T.curv[q2], f), on = smooth(w + 9, w + .5, al);
+      let y = lerp(b[q], b[q2], f) + T.feat(s) * smooth(w + 2.6, w - .4, al);
+      const bend = smooth(.018, .05, Math.abs(k)), o = -Math.sign(k) * l; // outside of the corner
+      if (o > 0) y += bend * 2.3 * Math.pow(smooth(.5, w + 1, o), 1.5) * smooth(w + 6.5, w + 1.5, o);
+      y += Math.sin(l * 3.1 + noise(s / 14, 3) * 3) * .035 * on;
+      H[id] = lerp(H[id], y, on); M[id] = smooth(w + 1.6, w - .6, al);
+    }
+  }
+  const K = V.yard ? new Float32Array(nx * nz) : null;
+  for (const [mx, mz, yaw, segs, w, deck, edge = 2.6] of V.mounds || []) {
+    const len = segs.reduce((a, s) => a + s[0], 0), sy = Math.sin(yaw), cy = Math.cos(yaw), R = len + w + 12;
+    const gi = (x, z) => H[clamp(Math.round((z - z0) / cell), 0, nz - 1) * nx + clamp(Math.round((x - x0) / cell), 0, nx - 1)], ha = gi(mx, mz), hb = gi(mx + sy * len, mz + cy * len);
+    for (let j = Math.max(0, Math.floor((mz - R - z0) / cell)); j < Math.min(nz, (mz + R - z0) / cell); j++) for (let i = Math.max(0, Math.floor((mx - R - x0) / cell)); i < Math.min(nx, (mx + R - x0) / cell); i++) {
+      const dx = x0 + i * cell - mx, dz = z0 + j * cell - mz, u = dx * sy + dz * cy, l = Math.abs(dx * cy - dz * sy), id = j * nx + i;
+      const p = prof(segs, u) * (deck ? smooth(w + edge, w, l) : smooth(w + 4, w * .8, l)), flat = V.arena ? 0 : smooth(w + 12, w, l) * smooth(-14, -2, u) * smooth(len + 14, len + 2, u);
+      H[id] = lerp(H[id], lerp(ha, hb, clamp(u / len, 0, 1)), flat) + p; if (deck) { if (p > .03) K[id] = 1; } else M[id] = Math.max(M[id], smooth(w + 1, w - 1, l) * smooth(-10, 0, u) * smooth(len + 10, len, u));
+    }
+  }
+  if (V.hill) { const [hx, hz, R, fl, h] = V.hill; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { // a mound you can hit from any side
+    const dx = Math.abs(x0 + i * cell - hx), dz = Math.abs(z0 + j * cell - hz), d = Math.pow(dx ** 4 + dz ** 4, .25), t = clamp((R - d) / (R - fl), 0, 1); if (t > 0) { H[j * nx + i] += h * Math.pow(t, 1.5); M[j * nx + i] = Math.max(M[j * nx + i], smooth(0, .1, t)); } } }
+  if (V.bowl) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { // curved walls all the way round
+    const [fx, fz] = V.floor, tx = Math.max(0, 1 - (fx - Math.abs(x0 + i * cell)) / 11), tz = Math.max(0, 1 - (fz - Math.abs(z0 + j * cell)) / 11), t = Math.min(1, Math.hypot(tx, tz)); if (t > 0) { H[j * nx + i] += V.bowl * t * t; if (t > .06) K[j * nx + i] = 1; }
+  }
+  const at = (x, z) => {
+    const fx = clamp((x - x0) / cell, 0, nx - 1.001), fz = clamp((z - z0) / cell, 0, nz - 1.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * nx + i;
+    const a = H[k], b = H[k + 1], c = H[k + nx], d = H[k + nx + 1];
+    return u + v <= 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v);
+  };
+  return { id, V, W, D, cell, nx, nz, x0, z0, H, M, L, K, S: SS, T, at };
+}
+
