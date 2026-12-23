@@ -17,11 +17,12 @@ function bend(a, b, l, pole, out) { // two equal bones
   return out.addVectors(a, b).multiplyScalar(.5).addScaledVector(_b, Math.sqrt(Math.max(0, l * l - d * d / 4)));
 }
 function poseRider(R, r) { // local pose from riding state, then into the world
-  const S = r.spec, j = R.j, a = r.pose, t = r.tr, k = r.trickT, A = (n, b, w) => { b.x = lerp(b.x, n[0], w); b.y = lerp(b.y, n[1], w); b.z = lerp(b.z, n[2], w); };
+  const S = r.spec, j = R.j, a = r.pose, t = r.tr, k = smooth(0, 1, r.trickT) * (1 + .06 * Math.sin(r.airT * 5)), A = (n, b, w) => { b.x = lerp(b.x, n[0], w); b.y = lerp(b.y, n[1], w); b.z = lerp(b.z, n[2], w); };
   const lx = r.lean * (S.quad ? .26 : -.05);
   j.pelvis.set(S.sit[0] + lx, S.sit[1] + a.stand * .24 - a.crouch * .1, S.sit[2] - a.lean * .24 - a.stand * .04);
   j.chest.set(lx * 1.5, .43 - a.stand * .08 - a.crouch * .14, .16 + a.stand * .1 - a.lean * .05).add(j.pelvis).setX(lx * 1.6);
   for (const s of [1, -1]) { const n = s > 0 ? 'l' : 'r'; j['h' + n].set(s * S.bars[0], S.bars[1], S.bars[2] - s * r.steerV * .1); j['f' + n].set(s * S.peg[0], S.peg[1] + .06, S.peg[2]); }
+  if (!S.cage) { const q = r.m.steer, c = Math.cos(q.rotation.y), n = Math.sin(q.rotation.y), oz = q.position.z * (S.sc || 1); for (const h of [j.hl, j.hr]) { const x = h.x, z = S.bars[2] - oz; h.x = x * c + z * n; h.z = oz + z * c - x * n; } } // hands turn with the bars
   if (!S.quad && r.ground && Math.abs(r.lean) > .5 && r.speed < 17) { const n = r.lean > 0 ? 'l' : 'r', w = smooth(.5, .9, Math.abs(r.lean)); A([(r.lean > 0 ? 1 : -1) * .5, .38, .45], j['f' + n], w); }
   if (k > 0) {
     if (t === 'nohand') { A([.78, 1.95, -.1], j.hl, k); A([-.78, 1.95, -.1], j.hr, k); A([0, 1.62, -.16], j.chest, k * .8); }
@@ -29,10 +30,19 @@ function poseRider(R, r) { // local pose from riding state, then into the world
     if (t === 'clicker') { A([.05, 1.5, .7], j.fl, k); A([-.05, 1.5, .7], j.fr, k); A([0, 1.25, -.35], j.pelvis, k); A([0, 1.6, -.2], j.chest, k * .7); }
     if (t === 'stretch') { A([0, 1.5, -.72], j.pelvis, k); A([0, 1.5, -.22], j.chest, k); A([.12, 1.62, -1.55], j.fl, k); A([-.12, 1.62, -1.55], j.fr, k); }
   }
+  j.pelvis.y += r.rb; j.chest.y += r.rb * 1.15; j.pelvis.x += r.whip * .1;
   _c.subVectors(j.chest, j.pelvis).normalize(); j.head.copy(j.chest).addScaledVector(_c, .12); j.head.y += .1; j.head.z += .045;
-  j.sl.copy(j.chest); j.sl.x += .2; j.sr.copy(j.chest); j.sr.x -= .2;
-  bend(j.sl, j.hl, .34, V3(.8, .25, -.5), j.el); bend(j.sr, j.hr, .34, V3(-.8, .25, -.5), j.er); bend(j.pelvis, j.fl, .45, V3(.35, .5, 1), j.kl); bend(j.pelvis, j.fr, .45, V3(-.35, .5, 1), j.kr);
-  r.m.body.updateWorldMatrix(true, false); for (const n of JN) j[n].applyMatrix4(r.m.body.matrixWorld);
+  // in a whip the bike moves under the rider: hands and feet stay on it, head and shoulders keep facing down the track
+  r.m.body.updateWorldMatrix(true, false); const B = r.m.body.matrixWorld, F = r.fly || B, a2 = r.fly ? Math.min(1, Math.abs(r.whip) * 1.25) : 0;
+  const ax = V3(1, 0, 0).transformDirection(B).lerp(V3(1, 0, 0).transformDirection(F), a2 * .7).normalize();
+  for (const n of JN) { const w = a2 * ({ pelvis: .38, chest: .66, head: .82 }[n] || 0); if (w) { _a.copy(j[n]).applyMatrix4(F); j[n].applyMatrix4(B).lerp(_a, w); } else j[n].applyMatrix4(B); }
+  for (let q = 0; q < 3; q++) { // arms and legs only reach so far
+    j.sl.copy(j.chest).addScaledVector(ax, .2); j.sr.copy(j.chest).addScaledVector(ax, -.2);
+    for (const [s, h, m] of [['sl', 'hl', .66], ['sr', 'hr', .66]]) { _a.subVectors(j[h], j[s]); const o = _a.length() - m; if (o > 0) { _a.setLength(o * .8); j.chest.add(_a); j.head.addScaledVector(_a, .9); } }
+    for (const f of ['fl', 'fr']) { _a.subVectors(j[f], j.pelvis); const o = _a.length() - .88; if (o > 0) j.pelvis.add(_a.setLength(o * .7)); } _a.subVectors(j.chest, j.pelvis); const L = _a.length(); if (L > .52 || L < .36) { const f = (L - clamp(L, .36, .52)) * .5; _a.setLength(1); j.pelvis.addScaledVector(_a, f); j.chest.addScaledVector(_a, -f); j.head.addScaledVector(_a, -f); }
+  }
+  j.sl.copy(j.chest).addScaledVector(ax, .2); j.sr.copy(j.chest).addScaledVector(ax, -.2); const pole = (x, y, z) => V3(x, y, z).transformDirection(B);
+  bend(j.sl, j.hl, .34, pole(.8, .25, -.5), j.el); bend(j.sr, j.hr, .34, pole(-.8, .25, -.5), j.er); bend(j.pelvis, j.fl, .45, pole(.35, .5, 1), j.kl); bend(j.pelvis, j.fr, .45, pole(-.35, .5, 1), j.kr);
 }
 function drawRider(R) {
   const j = R.j; const put = (m, a, b) => { _a.subVectors(b, a); const d = _a.length() || .001; m.position.addVectors(a, b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(UP, _a.divideScalar(d)); m.scale.set(1, d, 1); };
@@ -55,10 +65,10 @@ function makeRacer(kind, color, trim, name, scene, num) {
   R.g.visible = !MACHINES[kind].hide; return { spec: MACHINES[kind], kind, color, name, m, R, in: { gas: 0, brake: 0, steer: 0, lean: 0, pre: false, clutch: false, trick: null }, pose: { stand: 0, crouch: 0, lean: 0 } };
 }
 function place(r, x, z, yaw, G, sp = 0) {
-  Object.assign(r, { x, z, y: G.at(x, z), yaw, vx: Math.sin(yaw) * sp, vz: Math.cos(yaw) * sp, vy: 0, pitch: 0, pr: 0, roll: 0, yr: 0, lean: 0, whip: 0, whipT: 0, steerV: 0, comp: 0, ground: true, airT: 0, offT: 0, turn: 0, pre: 0, preHeld: false, popT: 0, rev: 0, boost: 0, crash: 0, wob: 0, tr: null, trickT: 0, holds: {}, combo: 0, speed: sp, spin: 0, piv: 0, slope: 0, rpm: 0, land: 0, slide: 0, wheelie: 0, imp: 0, sp: 0, sv: 0, pvF: sp, slip: 0, bank: 0, lastSlope: 0, turnTo: 0, wall: 0, rs: 0, steep: 0, edge: 0, hop: 0, lip: null, wet: 0, sunk: 0, skim: 0, startX: x, startZ: z, topY: 0 });
+  Object.assign(r, { x, z, y: G.at(x, z), yaw, vx: Math.sin(yaw) * sp, vz: Math.cos(yaw) * sp, vy: 0, pitch: 0, pr: 0, roll: 0, yr: 0, lean: 0, whip: 0, wv: 0, wy: 0, wyv: 0, wpk: 0, aw: 0, tg: 9, rb: 0, rbv: 0, whipT: 0, steerV: 0, comp: 0, ground: true, airT: 0, offT: 0, turn: 0, pre: 0, preHeld: false, popT: 0, rev: 0, boost: 0, crash: 0, wob: 0, tr: null, trickT: 0, holds: {}, combo: 0, speed: sp, spin: 0, piv: 0, slope: 0, rpm: 0, land: 0, slide: 0, wheelie: 0, imp: 0, sp: 0, sv: 0, pvF: sp, slip: 0, bank: 0, lastSlope: 0, turnTo: 0, wall: 0, rs: 0, steep: 0, edge: 0, hop: 0, lip: null, wet: 0, sunk: 0, skim: 0, startX: x, startZ: z, topY: 0 });
   r.R.limp = false; const S = r.spec; r.pitch = Math.atan2(G.at(x + Math.sin(yaw) * S.wb / 2, z + Math.cos(yaw) * S.wb / 2) - G.at(x - Math.sin(yaw) * S.wb / 2, z - Math.cos(yaw) * S.wb / 2), S.wb);
 }
-function landingSlope(r, G) { let x = r.x, z = r.z, y = r.y, vy = r.vy; for (let t = 0; t < 45; t++) { vy -= GRAV * .08; x += r.vx * .08; z += r.vz * .08; y += vy * .08; if (y <= G.at(x, z)) break; } const s = Math.sin(r.yaw) * 1.2, c = Math.cos(r.yaw) * 1.2; return Math.atan2(G.at(x + s, z + c) - G.at(x - s, z - c), 2.4); }
+function landingSlope(r, G) { let x = r.x, z = r.z, y = r.y, vy = r.vy; for (let t = 0; t < 45; t++) { vy -= GRAV * .08; x += r.vx * .08; z += r.vz * .08; y += vy * .08; if (y <= G.at(x, z)) { r.tg = t * .08; break; } } const s = Math.sin(r.yaw) * 1.2, c = Math.cos(r.yaw) * 1.2; return Math.atan2(G.at(x + s, z + c) - G.at(x - s, z - c), 2.4); }
 function crash(r, G, ev, why) {
   if (r.crash) return; r.crash = 2.3; r.tumble = clamp(r.speed / 6, 1, 4) * (Math.random() < .5 ? -1 : 1); r.combo = 0; r.holds = {}; r.turn = 0; r.why = why;
   if (!r.spec.cage) goLimp(r.R, { x: r.vx * .9, y: Math.max(r.vy * .3, 1.5), z: r.vz * .9 }, 1); r.vx *= .55; r.vz *= .55; r.vy = 3; ev('crash', r);
@@ -88,14 +98,14 @@ function ride(r, G, dt, ev) {
       let imp = vyG - r.vy; if (real) { const n = 1 + slope * slope; imp /= Math.sqrt(n + bank * bank); vF = (vF + r.vy * slope) / n; r.rs = slope; } const e = wrapA(r.pitch - sa), ae = Math.abs(e); r.imp = imp;
       if (!r.ai && (ae > S.tol || (r.trickT > .4))) return crash(r, G, ev, r.trickT > .4 ? 'Still mid-trick' : e > 0 ? 'Looped out' : 'Nose first');
       if (imp > ((S.hard || 21) + (r.ai ? 5 : 0) + (real ? 2.5 : 0))) return crash(r, G, ev, 'Came down flat');
-      const side = Math.abs(r.whip) > .45; if (ae > .5 || side) { r.wob = .7; vF *= .82; } if (imp > 8.5) vF *= 1 - clamp((imp - 8.5) / 26, 0, .4);
+      const side = Math.abs(r.whip) > .4; if (!r.ai && Math.abs(r.whip) > .85) return crash(r, G, ev, 'Landed it sideways'); if (ae > .5 || side) { r.wob = .7; vF *= .82; } if (imp > 8.5) vF *= 1 - clamp((imp - 8.5) / 26, 0, .4);
       const clean = ae < .28 && imp < 7.5 && !side; if (clean && r.airT > .6) r.boost = .35; r.land = Math.min(1, imp / 12);
       ev('land', r, { clean, imp, dist: Math.hypot(r.x - r.startX, r.z - r.startZ), air: r.airT }); r.turn = 0;
     }
     if (real) { r.steep = Math.max(slope, (r.steep || 0) - dt * 5); if (r.steep > 1.15 && slope < r.steep - .45 && vF > 1.5) { r.vy = Math.min(17, vF * r.steep); r.hop = .22; r.edge = r.steep; r.steep = 0; } }
     if (real && !(r.hop > 0)) { const o = r.rs || 0, n = o + (slope - o) * Math.min(1, dt * 30); vF *= Math.sqrt((1 + o * o) / (1 + n * n)); r.rs = n; } // speed follows the curve of the wall
     r.airT = 0; r.offT = 0; r.turnTo = 0; r.skim = r.skim || 0; if (!r.ground) { r.ground = true; }
-  } else { r.offT += dt; if (r.offT > .05 && r.ground) { r.ground = false; r.airT = r.offT; r.startX = r.x; r.startZ = r.z; r.turn = 0; r.topY = 0; r.lsT = 0; ev('air', r); } if (!r.ground) r.airT += dt; }
+  } else { r.offT += dt; if (r.offT > .05 && r.ground) { r.ground = false; r.airT = r.offT; r.startX = r.x; r.startZ = r.z; r.turn = 0; r.topY = 0; r.lsT = 0; r.wpk = 0; r.whipT = 0; r.tg = 9; if (!S.cage) r.wv += r.steerV * 2.4 + r.yr * .5; /* carving off the lip starts the whip */ r.aw = r.ai && r.vy > 5 && Math.random() < .38 ? (Math.random() < .5 ? -1 : 1) * (.5 + Math.random() * .5) : 0; ev('air', r); } if (!r.ground) r.airT += dt; }
   // preload: squat on the way up the face, let go at the lip
   if (I.pre) { if (r.ground) { if (!r.preHeld) r.pre = 0; r.preHeld = true; r.pre = Math.min(1, r.pre + dt * 3); } else if (r.airT > .16) { r.preHeld = false; r.pre = 0; } }
   else if (r.preHeld) { r.preHeld = false; if (r.ground || r.airT < .16) { const face = clamp(Math.max(slope, r.lastSlope || 0) / .38, 0, 1), p = r.pre * S.pop * (1.5 + 2.6 * face); r.vy = Math.max(r.vy, vyG) + p; r.popT = .3; ev('pop', r, face * r.pre); } r.pre = 0; }
@@ -114,33 +124,40 @@ function ride(r, G, dt, ev) {
     const g = (S.grip + into) * (1 - slide * .55) * (r.wob > 0 ? .7 : 1), dl = clamp(-vL * 8.5 * dt, -g * dt, g * dt); vL += dl - GRAV * (real ? bank / (1 + bank * bank) : bank * .35) * dt; r.slide = Math.abs(vL); r.slip = Math.atan2(vL, Math.max(4, vF));
     const ty = r.steerV * S.turn * Math.min(1, sp / 4) / (1 + (sp / 17) ** 2) * (1 + slide * .7) * (vF < -.3 ? -1 : 1); r.yr += (ty - r.yr) * Math.min(1, dt * 11); r.yaw += r.yr * dt;
     const whl = !S.quad && I.lean > .4 && I.gas > .5 ? .5 : I.lean > .4 && I.gas > .5 ? .25 : 0; r.wheelie += (whl * clamp(sp / 4, 0, 1) - r.wheelie) * dt * 4;
-    r.pitch = wrapA(r.pitch); r.pitch += wrapA(sa + r.wheelie - r.pitch) * Math.min(1, dt * 15); r.pr = 0; r.whip += -r.whip * Math.min(1, dt * 12);
+    r.pitch = wrapA(r.pitch); r.pitch += wrapA(sa + r.wheelie - r.pitch) * Math.min(1, dt * 15); r.pr = 0; { const q = Math.exp(-dt * 13); r.whip *= q; r.wy *= q; r.wv = r.wyv = 0; }
     r.lean += (r.steerV * clamp(sp / 9, .1, 1) - r.lean) * Math.min(1, dt * 8); r.vx = 0;
     const ny = r.yaw, s2 = Math.sin(ny), c2 = Math.cos(ny); r.vx = sy * vF + cy * vL; r.vz = cy * vF - sy * vL; void s2; void c2;
     const wv = Math.sin(performance.now() / 45) * r.wob * .25; const rt = Math.atan(bank) * (S.quad ? 1 : real ? .55 + .45 * smooth(.4, 1.1, Math.abs(bank)) : .55) - (S.quad ? -.06 : .62) * r.lean + wv; r.roll += (rt - r.roll) * Math.min(1, dt * 13);
     r.trickT = Math.max(0, r.trickT - dt * 5);
   } else {
     if (r.turnTo) { const k = clamp(r.turnTo, -6 * dt, 6 * dt); r.yaw += k; r.turnTo -= k; r.pitch += wrapA((r.ls || 0) - r.pitch) * Math.min(1, dt * 6); }
-    const st = r.steerV * .32 * dt; r.yaw += st; const cs = Math.cos(st), sn = Math.sin(st), vx = r.vx; r.vx = vx * cs + r.vz * sn; r.vz = r.vz * cs - vx * sn;
+    const st = r.steerV * (r.ai || S.cage ? .32 : S.quad ? .2 : .1) * dt; r.yaw += st; const cs = Math.cos(st), sn = Math.sin(st), vx = r.vx; r.vx = vx * cs + r.vz * sn; r.vz = r.vz * cs - vx * sn;
     if ((r.lsT = (r.lsT || 0) - dt) <= 0) { r.ls = landingSlope(r, G); r.lsT = .1; }
-    let tp = -I.lean * -S.air; if (Math.abs(I.lean) < .2) { const e = wrapA(r.ls - r.pitch); tp = clamp(e * (r.ai ? 5 : 2), -3, 3) + I.gas * .12 - I.brake * .9; }
-    r.pr += (tp - r.pr) * Math.min(1, dt * 7); r.pitch += r.pr * dt; r.turn += r.pr * dt;
-    if (!S.quad || 1) r.whip += (r.steerV * (S.cage ? .16 : S.quad ? .4 : .85) - r.whip) * Math.min(1, dt * 5); if (Math.abs(r.whip) > .5) r.whipT += dt;
-    r.lean += (r.steerV * .5 - r.lean) * Math.min(1, dt * 5); r.roll += (-r.whip * .9 - r.roll) * Math.min(1, dt * 6);
+    // flips carry momentum: throw it, tuck, then open up and spot the landing
+    let tq = I.lean * S.air * 3.6 - r.pr * 1.1; if (Math.abs(I.lean) < .2) { const e = wrapA(r.ls - r.pitch); tq = (clamp(e * (r.ai ? 5 : 2.2), -3, 3) + I.gas * .12 - I.brake * .9 - r.pr) * (r.ai ? 8 : 6.5); }
+    r.pr = clamp(r.pr + tq * dt, -S.air * 1.12, S.air * 1.12); r.pitch += r.pr * dt; r.turn += r.pr * dt; r.tg -= dt;
+    if (!S.cage) { // whip: the bike lays over first, the back end swings out after it, spinning wheels and gas pull it straight
+      const want = (r.ai ? r.aw : r.steerV) * (S.quad ? .5 : 1.12) * smooth(.12, .6, r.tg), hold = Math.abs(want) > Math.abs(r.whip) * .8 && Math.abs(want) > .1, k = hold ? 17 : 30 + I.gas * 16;
+      r.wv += (k * (want - r.whip) - 1.25 * Math.sqrt(k) * r.wv) * dt; r.whip = clamp(r.whip + r.wv * dt, -1.25, 1.25); r.wyv += (k * .95 * (r.whip - r.wy) - 1.35 * Math.sqrt(k) * r.wyv) * dt; r.wy = clamp(r.wy + r.wyv * dt, -1.25, 1.25);
+      const m = Math.abs(r.whip); r.wpk = Math.max(r.wpk, m); if (m > .45) r.whipT += dt;
+    }
+    r.lean += (r.steerV * .5 - r.lean) * Math.min(1, dt * 5); r.roll += ((S.cage ? -r.steerV * .22 : 0) - r.roll) * Math.min(1, dt * 5);
     if (I.trick && !S.cage && r.airT > .12 && (r.tr === I.trick || r.trickT < .08)) { r.tr = I.trick; r.trickT = Math.min(1, r.trickT + dt * 3.6); if (r.trickT > .85) r.holds[r.tr] = (r.holds[r.tr] || 0) + dt; } else r.trickT = Math.max(0, r.trickT - dt * 4.2);
     r.topY = Math.max(r.topY, r.y - gy);
   }
   const wl = waterAt(G, r.x, r.z); if (wl !== null && r.y < wl) swim(r, wl, dt, ev); else r.wet = 0;
   r.x += r.vx * dt; r.z += r.vz * dt; r.wob = Math.max(0, r.wob - dt); r.speed = Math.hypot(r.vx, r.vz); r.vF = vF; r.land = Math.max(0, r.land - dt * 3);
   const sq = I.gas ? .35 + .65 * (r.ground ? clamp(sp / S.vmax, 0, 1) : .8) : .12 + sp / S.vmax * .3; r.rpm += ((r.rev ? .95 : sq) - r.rpm) * Math.min(1, dt * 7); r.spin += vF * dt;
-  const P = r.pose, w = Math.min(1, dt * 9); P.stand += (S.cage ? -P.stand : ((!r.ground || Math.abs(slope) > .12 ? 1 : Math.abs(r.lean) > .4 ? 0 : sp > 14 ? .6 : .1) - P.stand)) * w; P.crouch += ((r.preHeld ? 1.6 : r.land * 1.4) - P.crouch) * w * 1.4; P.lean += (I.lean - P.lean) * w;
+  { const av = clamp((r.vy - (r.pvy ?? r.vy)) / dt + (r.ground ? 0 : 9), -40, 90); r.pvy = r.vy; r.rbv += (-150 * r.rb - 15 * r.rbv - av * .28) * dt; r.rb = clamp(r.rb + r.rbv * dt, -.2, .13); }
+  const P = r.pose, w = Math.min(1, dt * 9), tuck = r.ground ? 0 : clamp((Math.abs(r.pr) - 1.8) / 2.2, 0, 1); P.stand += (S.cage ? -P.stand : ((!r.ground || Math.abs(slope) > .12 ? 1 : Math.abs(r.lean) > .4 ? 0 : sp > 14 ? .6 : .1) - P.stand)) * w; P.crouch += ((r.preHeld ? 1.6 : Math.max(r.land * 1.4, tuck * 1.25)) - P.crouch) * w * 1.4; P.lean += (I.lean - P.lean) * w;
 }
 function drawRacer(r, dt, G) {
   const S = r.spec;
   const { g, body, steer, wheels } = r.m; r.piv += ((r.ground && !r.crash ? 0 : .75) - r.piv) * Math.min(1, dt * 12);
-  g.rotation.set(-r.pitch, r.yaw + r.whip * .75, r.roll); const c = r.crash ? 0 : r.comp; _a.set(0, r.piv, 0).applyEuler(g.rotation); g.position.set(r.x - _a.x, r.y + c + r.piv - _a.y, r.z - _a.z); if (r.crash) g.position.y += .15;
+  const c = r.crash ? 0 : r.comp, wh = !S.cage && (Math.abs(r.whip) > .002 || Math.abs(r.wy) > .002); g.rotation.set(-r.pitch, r.yaw, r.roll); _a.set(0, r.piv, 0).applyEuler(g.rotation); g.position.set(r.x - _a.x, r.y + c + r.piv - _a.y, r.z - _a.z); if (r.crash) g.position.y += .15;
+  r.fly = null; if (wh) { g.updateMatrixWorld(true); r.fly = (r.flyM ||= new THREE.Matrix4()).copy(g.matrixWorld); const p = _b.set(0, .95, .42).multiplyScalar(S.sc || 1), hold = _c.copy(p).applyMatrix4(r.fly), lay = S.quad ? .9 : 1.24; g.rotation.set(-r.pitch + .2 * Math.abs(r.wy), r.yaw + r.wy * .98, r.roll - r.whip * lay); _a.copy(p).applyEuler(g.rotation); g.position.copy(hold).sub(_a); }
   body.position.y = -c * .8; body.rotation.x = -r.sp * (r.crash ? 0 : 1); body.rotation.z = S.cage ? r.steerV * clamp(r.speed / 60, 0, .13) : 0;
-  const st = clamp(r.steerV * (r.ground ? .42 : .25) / (1 + r.speed / 18) + (r.ground ? r.slip * .9 : 0), -.6, .6); if (S.cage) steer.rotation.z = -st * 3; else steer.rotation.y = st;
+  const st = clamp(r.steerV * (r.ground ? .42 : .25) / (1 + r.speed / 18) + (r.ground ? r.slip * .9 : -r.wy * .85), -.75, .75); if (S.cage) steer.rotation.z = -st * 3; else steer.rotation.y = st;
   for (const [w, rad, f, s] of wheels) { w.rotation.set(r.spin / rad, f ? st : 0, 0, 'YXZ'); // each wheel finds its own ground
     let up = 0; if (r.ground && !r.crash && G) { const a = Math.sin(r.yaw), b = Math.cos(r.yaw), X = w.position.x, Z = w.position.z; up = clamp(G.at(r.x + a * Z + b * X, r.z + b * Z - a * X) - (r.y + c + r.slope * Z + r.bank * X * (S.quad ? 1 : 0)), -.12, S.hide ? .34 : .16); if (!S.quad) up *= .7; } w.position.y += (rad + up - w.position.y) * Math.min(1, dt * 26); }
   if (!r.crash || S.cage) poseRider(r.R, r); if (!S.hide) drawRider(r.R);
