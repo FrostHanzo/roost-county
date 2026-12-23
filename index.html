@@ -141,6 +141,13 @@ kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);colo
 </div></section>
 <section class="sheet" id="results" hidden><div><h2 id="rTitle"></h2><p id="rText" style="margin:0"></p><table id="rTable"></table><div class="row"><button id="again">Ride again</button><button id="toMenu">Menu</button></div></div></section>
 
+<script>
+// if the game can't start, say why instead of loading forever
+{ const say = t => { const b = document.getElementById('go'), n = document.createElement('p'); if (!b.disabled || document.getElementById('noStart')) return; b.textContent = "Can't start here"; n.id = 'noStart'; n.setAttribute('role', 'alert'); n.textContent = t; b.after(n); };
+  let gl = null; try { const c = document.createElement('canvas'); gl = c.getContext('webgl2') || c.getContext('webgl'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { }
+  if (!gl) say('This browser has 3D graphics (WebGL) turned off. Try Chrome or Edge, and turn on hardware acceleration in its settings.');
+  addEventListener('error', e => { if (e.message) say('The game hit a problem while loading. Reload the page to try again.'); }); }
+</script>
 <script src="lib/three.min.js"></script>
 <script src="world.js"></script>
 <script src="look.js"></script>
