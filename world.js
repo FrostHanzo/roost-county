@@ -125,6 +125,11 @@ const VENUES = {
     features: [[-106, 150, J.table(3, 14)], [92, 150, J.triple(3)], [200, 112, J.stepup(3)], [176, -160, J.table(3.6, 16)], [118, -160, J.double(2.6, 9)], [-104, -160, J.table(3, 12)], [-200, -126, J.whoops(9, .7, 2.8)]] },
     base: (x, z) => fbm(x / 120 + 31, z / 120, 3) * 24 + 9 },
   way: { W: 1000, D: 1000, cell: 2, name: 'Basin Run', laps: 1, big: true, gates: 14, track: { open: true, width: 9, radius: 45, start: 30, points: WAY1, features: legs(WAY1) }, base: null },
+  pit: { W: 1000, D: 1000, cell: 2, name: 'Copperline Quarry', big: true, spawn: [-300, -315, 1.2], trees: 110, pine: .3, lush: -.22, far: '#9c927c', lake: [0, 0, 36, 4], pal: { a: '#a59683', b: '#8f8d68', dry: '#aca083', t: '#75675a', hi: '#a3937f', rock: '#7e978a' },
+    base: (x, z) => { const q = Math.hypot(x * .94, z * 1.06) + fbm(x / 70 + 3, z / 70, 3) * 26, st = clamp((q - 78) / 47, 0, 4), i = Math.floor(st), out = smooth(285, 400, q); return (i + smooth(.62, 1, st - i)) * 10.5 - 4 + out * (fbm(x / 95 - 6, z / 95 + 2, 3) * 22 + smooth(.25, .4, noise(x / 80 + 4, z / 80)) * 12); },
+    roads: [{ width: 7, radius: 70, start: 5, points: [[-360, -250], [-60, -380], [280, -330], [390, -60], [320, 270], [40, 380], [-290, 300], [-400, 20]], features: [] }, { width: 6.5, radius: 60, start: 5, points: [[-245, -60], [-90, -215], [140, -195], [235, -20], [150, 160], [-60, 200], [-215, 110]], features: [] }, { width: 6, radius: 42, start: 5, points: [[-112, -40], [0, -118], [112, -40], [84, 88], [-44, 114]], features: [] }],
+    rigs: [[0, 'hauler', 5], [0, 'giant', 1], [1, 'hauler', 4], [2, 'hauler', 2]],
+    mounds: [[-262, -285, 1.3, J.table(7, 26), 11], [-120, -300, 1.6, J.double(6, 18), 11], [160, -272, 1.7, J.table(9, 34), 13], [318, -210, .4, J.stepup(6), 11], [300, 60, .1, J.table(8, 30), 12], [215, 285, -1.4, J.table(10, 38), 14], [-90, 300, -1.5, J.double(7, 22), 12], [-318, 190, 3, J.table(9, 34), 13], [-330, -60, 2.9, J.table(7, 26), 11], [440, 180, .2, J.table(9, 34), 13], [-440, -120, .1, J.table(9, 34), 13], [180, 440, 1.5, J.stepup(8), 13]] },
   free2: { W: 1000, D: 1000, cell: 2, name: 'Cinder Flats', lake: [0, 235, 30, 5], spawn: [0, 0, Math.PI], big: true, trees: 40, pine: 0, lush: -.5, dusk: 1, far: '#6d5a50', dust: [.5, .43, .4], pal: { a: '#6b5b52', b: '#8a765c', dry: '#8f7a5c', t: '#54433a', hi: '#7a6253', rock: '#433a38' },
     base: (x, z) => { const r = Math.hypot(x, z), q = Math.hypot(x, z - 235), out = smooth(50, 150, r), cone = 62 * smooth(165, 48, q) - 34 * smooth(46, 12, q); return fbm(x / 140 - 4, z / 140 + 8, 3) * 20 * out + Math.pow(Math.abs(Math.sin(x / 31 + z / 90 + noise(x / 70, z / 70) * 2.2)), 1.6) * 8 * out * smooth(150, 185, q) + cone + 5; },
     mounds: [[0, -45, 3.14, J.table(6, 22), 11], [55, 0, 1.57, J.double(6, 18), 11], [-55, 0, -1.57, J.table(7, 26), 11], [40, 55, .7, J.stepup(5), 10], [240, -80, 1.8, J.table(10, 38), 14], [-250, -140, -2.2, J.table(10, 38), 14], [0, -260, 3, J.double(8, 26), 13], [-300, 200, -.6, J.table(9, 34), 13], [300, 200, .5, J.stepup(8), 13]] },
@@ -175,6 +180,13 @@ function buildGrid(id) {
     }
   }
   const K = V.yard ? new Float32Array(nx * nz) : null;
+  const roads = (V.roads || []).map(def => { // haul roads: long smooth grades cut through the benches
+    const R = makeTrack(def), w = R.w, Q = w + 13, near = new Float32Array(nx * nz).fill(1e9), S = new Float32Array(nx * nz); let b = R.x.map((x, i) => H[clamp(Math.round((R.z[i] - z0) / cell), 0, nz - 1) * nx + clamp(Math.round((x - x0) / cell), 0, nx - 1)]);
+    for (let k = 0; k < 4; k++) { const n = R.N, W2 = 26; let s = 0; const o = new Array(n); for (let j = -W2; j <= W2; j++) s += b[(j + n) % n]; for (let i = 0; i < n; i++) { o[i] = s / (W2 * 2 + 1); s += b[(i + W2 + 1) % n] - b[(i - W2 + n) % n]; } b = o; }
+    for (let q = 0; q < R.N; q++) for (let j = Math.max(0, Math.floor((R.z[q] - Q - z0) / cell)); j <= Math.min(nz - 1, (R.z[q] + Q - z0) / cell); j++) for (let i = Math.max(0, Math.floor((R.x[q] - Q - x0) / cell)); i <= Math.min(nx - 1, (R.x[q] + Q - x0) / cell); i++) { const dx = x0 + i * cell - R.x[q], dz = z0 + j * cell - R.z[q], d = dx * dx + dz * dz, id = j * nx + i; if (d < near[id]) { near[id] = d; S[id] = b[q]; } }
+    for (let id = 0; id < H.length; id++) if (near[id] < Q * Q) { const d = Math.sqrt(near[id]); H[id] = lerp(H[id], S[id], smooth(w + 12, w + 1, d)); M[id] = Math.max(M[id], smooth(w + 1.5, w - 1, d)); }
+    return R;
+  });
   for (const [mx, mz, yaw, segs, w, deck, edge = 2.6] of V.mounds || []) {
     const len = segs.reduce((a, s) => a + s[0], 0), sy = Math.sin(yaw), cy = Math.cos(yaw), R = len + w + 12;
     const gi = (x, z) => H[clamp(Math.round((z - z0) / cell), 0, nz - 1) * nx + clamp(Math.round((x - x0) / cell), 0, nx - 1)], ha = gi(mx, mz), hb = gi(mx + sy * len, mz + cy * len);
@@ -199,6 +211,6 @@ function buildGrid(id) {
     const a = H[k], b = H[k + 1], c = H[k + nx], d = H[k + nx + 1];
     return u + v <= 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v);
   };
-  return { id, V, W, D, cell, nx, nz, x0, z0, H, M, L, K, S: SS, T, water: water.length ? water : null, at };
+  return { id, V, W, D, cell, nx, nz, x0, z0, H, M, L, K, S: SS, T, water: water.length ? water : null, roads: roads.length ? roads : null, at };
 }
 
