@@ -54,7 +54,7 @@ function drawRider(R) {
 }
 function goLimp(R, vel, spin) { R.limp = true; for (const n of JN) { const o = _a.subVectors(R.j[n], R.j.pelvis); const v = V3(vel.x + spin * o.y * vel.x * .12 + (Math.random() - .5) * 2, vel.y + 2.5 - spin * .6 * (o.x * vel.x + o.z * vel.z) * .12, vel.z + spin * o.y * vel.z * .12 + (Math.random() - .5) * 2); R.p[n].copy(R.j[n]).addScaledVector(v, -1 / 120); } R.len = LINKS.map(([a, b]) => R.j[a].distanceTo(R.j[b])); }
 function limpStep(R, G, dt) {
-  for (const n of JN) { const j = R.j[n], p = R.p[n]; _a.subVectors(j, p).multiplyScalar(.998); p.copy(j); j.add(_a); j.y -= GRAV * dt * dt; const w = waterAt(G, j.x, j.z); if (w !== null && j.y < w) { j.y += GRAV * 1.25 * Math.min(1, (w - j.y) / .4) * dt * dt; p.lerp(j, .03); } }
+  for (const n of JN) { const j = R.j[n], p = R.p[n]; _a.subVectors(j, p).multiplyScalar(R.far ? .9998 : .998); p.copy(j); j.add(_a); j.y -= GRAV * dt * dt; const w = waterAt(G, j.x, j.z); if (w !== null && j.y < w) { j.y += GRAV * 1.25 * Math.min(1, (w - j.y) / .4) * dt * dt; p.lerp(j, .03); } }
   for (let k = 0; k < 4; k++) { LINKS.forEach(([a, b], i) => { const A = R.j[a], B = R.j[b]; _a.subVectors(B, A); const d = _a.length() || .001, f = (d - R.len[i]) / d * .5; A.addScaledVector(_a, f); B.addScaledVector(_a, -f); }); }
   for (const n of JN) { const j = R.j[n], p = R.p[n], h = G.at(j.x, j.z) + .09; if (j.y < h) { const vy = j.y - p.y; j.y = h; p.y = h + vy * .3; p.x = lerp(p.x, j.x, .09); p.z = lerp(p.z, j.z, .09); } }
 }
