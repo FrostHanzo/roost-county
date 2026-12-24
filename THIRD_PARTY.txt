@@ -225,3 +225,9 @@ rock_07, rock_09, namaqualand_boulder_02, namaqualand_boulder_05
 MakeHuman base mesh, body shape and joint weights (makehumancommunity.org)
 Assets dedicated to the public domain under CC0 1.0: https://github.com/makehumancommunity/makehuman
 Used only as the body under the rider's gear. The jersey, pants, gloves, boots, helmet, bikes, quad, buggy and truck are original to this game.
+
+Songs (songs/*.mp3)
+Words, melodies, arrangements and recordings were made for Roost County. The singers are not real people.
+Voices: Kokoro-82M by hexgrad, Apache License 2.0: https://huggingface.co/hexgrad/Kokoro-82M , retuned with the WORLD vocoder (modified BSD license). Neither is included in the game, only the recordings.
+Guitar and bass notes: FreePats FSBS electric guitar (direct) and YR electric bass, CC0 1.0: https://github.com/freepats
+Drum hits: Virtuosity Drums, CC0 1.0: https://github.com/sfzinstruments/virtuosity_drums

@@ -6,5 +6,9 @@ self.addEventListener('activate', e => e.waitUntil((async () => { for (const k o
 self.addEventListener('message', e => { if (e.data === 'update') self.skipWaiting(); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith(BASE)) return;
-  const p = u.pathname.slice(BASE.length) || './'; if (FILES.includes(p)) e.respondWith(caches.match(p, { cacheName: CACHE }).then(m => m || fetch(e.request)));
+  const p = u.pathname.slice(BASE.length) || './'; if (FILES.includes(p)) e.respondWith(caches.match(p, { cacheName: CACHE }).then(async m => {
+    const r = m && /^bytes=(\d+)-(\d*)$/.exec(e.request.headers.get('range') || ''); if (!r) return m || fetch(e.request); // songs are asked for in pieces
+    const b = await m.arrayBuffer(), n = b.byteLength, from = +r[1], to = Math.min(r[2] ? +r[2] : n - 1, n - 1); if (from >= n) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${n}` } });
+    return new Response(b.slice(from, to + 1), { status: 206, headers: { 'Content-Type': m.headers.get('Content-Type') || 'audio/mpeg', 'Content-Range': `bytes ${from}-${to}/${n}`, 'Content-Length': to - from + 1, 'Accept-Ranges': 'bytes' } });
+  }));
 });

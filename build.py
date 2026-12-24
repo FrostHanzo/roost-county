@@ -1,7 +1,7 @@
 # Run after changing any file: rebuilds sw.js (so installed copies update) and the zip download.
 import hashlib, json, os, zipfile
 R = os.path.dirname(os.path.abspath(__file__)); P = lambda f: os.path.join(R, f)
-files = ['index.html', 'fonts.css', 'lib/three.min.js', 'manifest.webmanifest'] + sorted(f for f in os.listdir(R) if f.endswith('.js') and f not in ('sw.js', 'sw.template.js')) + sorted('icons/' + f for f in os.listdir(P('icons')))
+files = ['index.html', 'fonts.css', 'lib/three.min.js', 'manifest.webmanifest'] + sorted(f for f in os.listdir(R) if f.endswith('.js') and f not in ('sw.js', 'sw.template.js')) + sorted(d + '/' + f for d in ('icons', 'songs') for f in os.listdir(P(d)))
 v = hashlib.sha1(b''.join(open(P(f), 'rb').read() for f in files)).hexdigest()[:10]
 open(P('sw.js'), 'w').write(open(P('sw.template.js')).read().replace('__VERSION__', v).replace('__FILES__', json.dumps(['./'] + files)))
 os.makedirs(P('download'), exist_ok=True)

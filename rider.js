@@ -57,7 +57,7 @@ function makeRacer(kind, color, trim, name, scene, num) {
   R.g.visible = !MACHINES[kind].hide; return { spec: MACHINES[kind], kind, color, name, m, R, in: { gas: 0, brake: 0, steer: 0, lean: 0, pre: false, clutch: false, trick: null }, pose: { stand: 0, crouch: 0, lean: 0 } };
 }
 function place(r, x, z, yaw, G, sp = 0) {
-  Object.assign(r, { x, z, y: G.at(x, z), yaw, vx: Math.sin(yaw) * sp, vz: Math.cos(yaw) * sp, vy: 0, pitch: 0, pr: 0, roll: 0, yr: 0, lean: 0, whip: 0, wv: 0, wy: 0, wyv: 0, wpk: 0, aw: 0, tg: 9, rb: 0, rbv: 0, whipT: 0, steerV: 0, comp: 0, ground: true, airT: 0, offT: 0, turn: 0, pre: 0, preHeld: false, popT: 0, rev: 0, boost: 0, crash: 0, wob: 0, tr: null, trickT: 0, holds: {}, combo: 0, speed: sp, spin: 0, piv: 0, slope: 0, rpm: 0, land: 0, slide: 0, wheelie: 0, imp: 0, sp: 0, sv: 0, pvF: sp, slip: 0, bank: 0, lastSlope: 0, turnTo: 0, wall: 0, onT: null, lastT: null, fromT: null, tMem: 0, rs: 0, steep: 0, edge: 0, hop: 0, lip: null, wet: 0, sunk: 0, skim: 0, startX: x, startZ: z, topY: 0 });
+  Object.assign(r, { x, z, y: G.at(x, z), yaw, vx: Math.sin(yaw) * sp, vz: Math.cos(yaw) * sp, vy: 0, pitch: 0, pr: 0, roll: 0, yr: 0, lean: 0, whip: 0, wv: 0, wy: 0, wyv: 0, wpk: 0, aw: 0, tg: 9, rb: 0, rbv: 0, whipT: 0, steerV: 0, comp: 0, ground: true, airT: 0, offT: 0, turn: 0, pre: 0, preHeld: false, popT: 0, rev: 0, boost: 0, crash: 0, wob: 0, tr: null, trickT: 0, holds: {}, combo: 0, speed: sp, spin: 0, piv: 0, slope: 0, rpm: 0, land: 0, slide: 0, wheelie: 0, imp: 0, sp: 0, sv: 0, pvF: sp, slip: 0, bank: 0, lastSlope: 0, turnTo: 0, wall: 0, onT: null, lastT: null, fromT: null, tMem: 0, rs: 0, ws: sp, aL: 0, al: 0, fy: 0, nf: 1, nb: 1, tslip: 0, lift: 0, spinB: 0, bott: 0, steep: 0, edge: 0, hop: 0, lip: null, wet: 0, sunk: 0, skim: 0, startX: x, startZ: z, topY: 0 });
   r.R.limp = false; const S = r.spec; r.pitch = Math.atan2(G.at(x + Math.sin(yaw) * S.wb / 2, z + Math.cos(yaw) * S.wb / 2) - G.at(x - Math.sin(yaw) * S.wb / 2, z - Math.cos(yaw) * S.wb / 2), S.wb);
 }
 function landingSlope(r, G) { let x = r.x, z = r.z, y = r.y, vy = r.vy; for (let t = 0; t < 45; t++) { vy -= GRAV * .08; x += r.vx * .08; z += r.vz * .08; y += vy * .08; if (y <= (G.rigs ? rigTop(G, x, z, y) : G.at(x, z))) { r.tg = t * .08; break; } } const s = Math.sin(r.yaw) * 1.2, c = Math.cos(r.yaw) * 1.2; return Math.atan2(G.at(x + s, z + c) - G.at(x - s, z - c), 2.4); }
@@ -75,8 +75,8 @@ function swim(r, wl, dt, ev) {
 }
 // on a moving truck the rider works in the truck's own frame, so its speed carries into the jump
 function ride(r, G, dt, ev) {
-  if (!G.rigs) return rideOn(r, G, dt, ev); const t = r.crash ? null : rigUnder(G, r.x, r.z, r.y), near = t && r.y < rigH(t, rigU(t, r.x, r.z)) + .22; r.onT = near ? t : null; r.tMem = near ? .3 : Math.max(0, (r.tMem || 0) - dt); if (near) r.lastT = t;
-  if (!near) return rideOn(r, G, dt, ev); const w = -t.yr * rigL(t, r.x, r.z), vx = t.vx + t.sy * w + t.cy * t.yr * rigU(t, r.x, r.z), vz = t.vz + t.cy * w - t.sy * t.yr * rigU(t, r.x, r.z), f = vx * Math.sin(r.yaw) + vz * Math.cos(r.yaw); r.vx -= vx; r.vz -= vz; r.vy -= t.vy; r.pvF -= f; r.yaw += t.yr * dt; rideOn(r, G, dt, ev); r.vx += vx; r.vz += vz; r.vy += t.vy; r.pvF += f; r.x += vx * dt; r.z += vz * dt; r.y += t.vy * dt; r.speed = Math.hypot(r.vx, r.vz);
+  if (!G.rigs) return rideOn(r, G, dt, ev); let t = null, near = false; if (!r.crash) for (const d of [0, r.spec.wb / 2 + .35]) { const x = r.x + Math.sin(r.yaw) * d, z = r.z + Math.cos(r.yaw) * d, q = rigUnder(G, x, z, r.y); if (q && r.y < rigH(q, rigU(q, x, z)) + .22) { t = q; near = true; break; } } /* the front wheel reaching the ramp counts */ r.onT = near ? t : null; r.tMem = near ? .3 : Math.max(0, (r.tMem || 0) - dt); if (near) r.lastT = t;
+  if (!near) return rideOn(r, G, dt, ev); const w = -t.yr * rigL(t, r.x, r.z), vx = t.vx + t.sy * w + t.cy * t.yr * rigU(t, r.x, r.z), vz = t.vz + t.cy * w - t.sy * t.yr * rigU(t, r.x, r.z), f = vx * Math.sin(r.yaw) + vz * Math.cos(r.yaw); r.vx -= vx; r.vz -= vz; r.vy -= t.vy; r.pvF -= f; r.ws -= f; r.yaw += t.yr * dt; rideOn(r, G, dt, ev); r.vx += vx; r.vz += vz; r.vy += t.vy; r.pvF += f; r.ws += f; r.x += vx * dt; r.z += vz * dt; r.y += t.vy * dt; r.speed = Math.hypot(r.vx, r.vz);
 }
 function rideOn(r, G, dt, ev) {
   const S = r.spec, I = r.in, sy = Math.sin(r.yaw), cy = Math.cos(r.yaw), h2 = S.wb / 2;
@@ -85,16 +85,18 @@ function rideOn(r, G, dt, ev) {
     r.pitch += r.tumble * 2 * dt; r.roll += S.cage ? r.tumble * 2.4 * dt : (1.45 * Math.sign(r.tumble) - r.roll) * 4 * dt; if (S.cage) r.pitch -= r.tumble * 1.7 * dt; r.speed = Math.hypot(r.vx, r.vz); if (r.crash <= 0) { r.crash = 0; ev('respawn', r); } return;
   }
   const real = G.V.real, at = G.rigs ? (x, z) => rigTop(G, x, z, r.y) : !G.boxes ? G.at : (x, z) => { let h = G.at(x, z); for (const b of G.boxes) if (Math.abs(x - b.x) < b.hw && Math.abs(z - b.z) < b.hl && r.y > b.h - .7) h = Math.max(h, b.h); return h; };
-  const hf = at(r.x + sy * h2, r.z + cy * h2), hb = at(r.x - sy * h2, r.z - cy * h2), tr = S.tw || .5, hl = at(r.x + cy * tr, r.z - sy * tr), hr = at(r.x - cy * tr, r.z + sy * tr), slope = (hf - hb) / S.wb, bank = (hl - hr) / (tr * 2), gy = Math.max((hf + hb) / 2, at(r.x, r.z) - .06);
-  let vF = r.vx * sy + r.vz * cy, vL = r.vx * cy - r.vz * sy; const vyG = vF * slope + vL * bank, comp = gy - r.y, touch = comp > -.18 && !(r.hop > 0), sa = Math.atan(slope); r.slope = slope; r.bank = bank;
+  // each end has its own contact patch, spring and damper; the chassis pitches and heaves on the pair of them
+  const cp = Math.max(.35, Math.cos(r.pitch)), hx = h2 * cp, up = Math.sin(r.pitch) * h2, tr = S.tw || .5, F = d => at(r.x + sy * d, r.z + cy * d);
+  const hf = F(hx), hb = F(-hx), hl = at(r.x + cy * tr, r.z - sy * tr), hr = at(r.x - cy * tr, r.z + sy * tr), slope = (hf - hb) / (hx * 2), bank = (hl - hr) / (tr * 2), gy = Math.max((hf + hb) / 2, at(r.x, r.z) - .06), sF = (F(hx + .3) - F(hx - .3)) / .6, sB = (F(-hx + .3) - F(-hx - .3)) / .6;
+  let vF = r.vx * sy + r.vz * cy, vL = r.vx * cy - r.vz * sy; const vyG = vF * slope + vL * bank, free = r.hop > 0, sa = Math.atan(slope), J = S.hide ? 1.5 : S.cage ? .95 : S.quad ? .5 : .44 * (S.sc || 1) ** 2, hc = S.hide ? 1.25 : S.cage ? .6 : S.quad ? .7 : .8 * (S.sc || 1);
+  const xf = hf - r.y - up + .18, xb = hb - r.y + up + .18, wh = (x, v) => x <= 0 || free ? 0 : Math.max(0, 38 * x + 310 * x * x * x + (v > 0 ? 8 : 7.4) * v), pv = r.pr * hx, Nf = wh(xf, vF * sF + vL * bank - r.vy - pv), Nb = wh(xb, vF * sB + vL * bank - r.vy + pv), touch = !free && (xf > 0 || xb > 0); r.slope = slope; r.bank = bank; r.nf = Nf; r.nb = Nb;
   r.hop = Math.max(0, (r.hop || 0) - dt); let ay = -GRAV;
   if (touch) {
-    const x = comp + .18; ay += Math.max(0, 72 * x + 700 * x * x * x + 19 * (vyG - r.vy) - 700 * .18 ** 3);
-    if (r.airT > .12) r.sv -= clamp((vyG - r.vy) * .16, 0, 2.2) * (wrapA(r.pitch - sa) > .06 ? -.7 : 1);
+    ay += Nf + Nb;
     if (r.airT > .28) { // touchdown
       let imp = vyG - r.vy; if (real) { const n = 1 + slope * slope; imp /= Math.sqrt(n + bank * bank); vF = (vF + r.vy * slope) / n; r.rs = slope; } const e = wrapA(r.pitch - sa), ae = Math.abs(e); r.imp = imp;
       if (!r.ai && (ae > S.tol || (r.trickT > .4))) return crash(r, G, ev, r.trickT > .4 ? 'Still mid-trick' : e > 0 ? 'Looped out' : 'Nose first');
-      if (imp > ((S.hard || 21) + (r.ai ? 5 : 0) + (real ? 2.5 : 0))) return crash(r, G, ev, 'Came down flat');
+      if (imp > ((S.hard || 21) + (r.ai ? 9 : 0) + (real ? 2.5 : 0))) return crash(r, G, ev, 'Came down flat');
       const side = Math.abs(r.whip) > .4; if (!r.ai && Math.abs(r.whip) > .85) return crash(r, G, ev, 'Landed it sideways'); if (ae > .5 || side) { r.wob = .7; vF *= .82; } if (imp > 8.5) vF *= 1 - clamp((imp - 8.5) / 26, 0, .4);
       const clean = ae < .28 && imp < 7.5 && !side; if (clean && r.airT > .6) r.boost = .35; r.land = Math.min(1, imp / 12);
       ev('land', r, { clean, imp, dist: Math.hypot(r.x - r.startX, r.z - r.startZ), air: r.airT }); r.turn = 0;
@@ -107,32 +109,40 @@ function rideOn(r, G, dt, ev) {
   if (I.pre) { if (r.ground) { if (!r.preHeld) r.pre = 0; r.preHeld = true; r.pre = Math.min(1, r.pre + dt * 3); } else if (r.airT > .16) { r.preHeld = false; r.pre = 0; } }
   else if (r.preHeld) { r.preHeld = false; if (r.ground || r.airT < .16) { const face = clamp(Math.max(slope, r.lastSlope || 0) / .38, 0, 1), p = r.pre * S.pop * (1.5 + 2.6 * face); r.vy = Math.max(r.vy, vyG) + p; r.popT = .3; ev('pop', r, face * r.pre); } r.pre = 0; }
   r.lastSlope = touch ? lerp(r.lastSlope || 0, slope, dt * 12) : (r.lastSlope || 0); r.popT = Math.max(0, r.popT - dt); r.boost = Math.max(0, r.boost - dt);
-  r.vy += ay * dt; if (touch && r.vy > (real ? 17 : 15.6)) r.vy = real ? 17 : 15.6; r.y += r.vy * dt; const deep = gy - r.y; if (deep > .32 && !(r.hop > 0)) { r.y = gy - .32; if (r.vy < vyG) r.vy = vyG; } r.comp = clamp(deep, -.18, .32);
+  r.vy += ay * dt; if (touch && r.vy > (real ? 17 : 15.6)) r.vy = real ? 17 : 15.6; r.y += r.vy * dt; r.bott = Math.max(0, r.bott - dt * 4);
+  if (!free) for (const [h, q, sl] of [[hf, 1, sF], [hb, -1, sB]]) { const u = Math.sin(r.pitch) * h2, d = h - r.y - q * u - .33; if (d > 0) { const w = 1 / (1 + hx * hx / J), dv = vF * sl + vL * bank - r.vy - q * r.pr * hx; r.y += d * .55; r.pitch += q * d * .45 / h2; if (dv > 0) { r.vy += dv * w; r.pr += q * dv * w * hx / J; if (dv > 3.5) r.bott = Math.min(1, dv / 9); } } }
+  { const u = Math.sin(r.pitch) * h2, f = hf - r.y - u, b = hb - r.y + u; r.comp = clamp(f < -.18 ? b : b < -.18 ? f : (f + b) / 2, -.18, .33); }
   const sp = Math.abs(vF);
   r.steerV += (I.steer - r.steerV) * Math.min(1, dt * (S.cage ? 6 : 7.5));
-  { const af = clamp((vF - r.pvF) / dt, -18, 16); r.pvF = vF; r.sv += (-170 * r.sp - 13 * r.sv + (touch ? af * (S.cage ? .75 : 1) : 0)) * dt; r.sp = clamp(r.sp + r.sv * dt, -.2, .2); }
+  { const af = clamp((vF - r.pvF) / dt, -18, 16); r.pvF = vF; r.aL += (af - r.aL) * Math.min(1, dt * 22); r.sp = 0; }
   if (touch) {
     const vm = S.vmax * (r.top || 1) * (r.soft ? .72 : 1);
     if (I.clutch && I.gas) { r.rev = Math.min(1, r.rev + dt * 2.2); } else if (r.rev > 0) { if (I.gas) { r.boost = Math.max(r.boost, r.rev * .7); } r.rev = 0; }
-    let a = I.gas * S.acc * (1 - (vF / vm) * Math.abs(vF / vm)) * (r.rev ? .35 : 1) * (sp < 2 ? .85 : 1); if (r.boost > 0) a += 9 * I.gas;
-    if (I.brake) a -= vF > .4 ? 15 * I.brake : vF > -4 ? 5 : 0; if (!I.gas) a -= clamp(vF, -1, 1) * 1.8;
+    const mu = (r.ai ? 1.75 : S.cage ? 1.3 : 1.16) * (r.wet ? .7 : 1), cap = mu * (S.cage ? Nb + Nf * .45 : Nb) + (r.ai ? 2 : 0), fy = Math.min(Math.abs(r.fy) * .28, cap * .6), room = Math.sqrt(Math.max(.04, cap * cap - fy * fy));
+    let drv = I.gas * S.acc * (1 - (vF / vm) * Math.abs(vF / vm)) * (r.rev ? .35 : 1) * (sp < 2 ? .85 : 1); if (r.boost > 0) drv += 9 * I.gas;
+    if (drv > room) { r.ws += (drv - room) * 2.6 * dt; } drv = Math.min(drv, room); { const d = r.ws - vF; if (d > .3) drv += Math.min(d * .9, Math.max(0, room - drv)); r.ws += (vF - r.ws) * Math.min(1, dt * (1.5 + cap * (I.gas ? .55 : 1.4))); if (I.brake && Nb < 3) r.ws += (0 - r.ws) * Math.min(1, dt * 14); }
+    r.tslip = clamp((r.ws - vF) / Math.max(5, sp), -1, 1.5); let a = drv;
+    if (I.brake) a -= vF > .4 ? Math.min(15, (Nf * 1.15 + Nb * .8) * (r.ai ? 1.3 : 1.05) + (r.ai ? 3 : 0)) * I.brake : vF > -4 ? 5 : 0; if (!I.gas) a -= clamp(vF, -1, 1) * 1.8;
     a -= real ? GRAV * slope / (1 + slope * slope) : GRAV * clamp(slope, -.9, .9) * .42; if (vF > vm) a -= (vF - vm) * 1.6; vF += a * dt;
-    const slide = clamp((I.brake ? .45 : 0) + (r.rev ? .4 : 0) + (r.boost > 0 ? .15 : 0) + I.gas * Math.max(0, Math.abs(r.steerV) - .45) * .55 * clamp(1.3 - sp / 26, 0, 1) + (r.slide > 3 ? .14 : 0), 0, .75), into = clamp(bank * Math.sign(-r.steerV) * 9, -4, 9);
-    const g = (S.grip + into) * (1 - slide * .55) * (r.wob > 0 ? .7 : 1), dl = clamp(-vL * 8.5 * dt, -g * dt, g * dt); vL += dl - GRAV * (real ? bank / (1 + bank * bank) : bank * .35) * dt; r.slide = Math.abs(vL); r.slip = Math.atan2(vL, Math.max(4, vF));
-    const ty = r.steerV * S.turn * Math.min(1, sp / 4) / (1 + (sp / 17) ** 2) * (1 + slide * .7) * (vF < -.3 ? -1 : 1); r.yr += (ty - r.yr) * Math.min(1, dt * 11); r.yaw += r.yr * dt;
-    const whl = !S.quad && I.lean > .4 && I.gas > .5 ? .5 : I.lean > .4 && I.gas > .5 ? .25 : 0; r.wheelie += (whl * clamp(sp / 4, 0, 1) - r.wheelie) * dt * 4;
-    r.pitch = wrapA(r.pitch); r.pitch += wrapA(sa + r.wheelie - r.pitch) * Math.min(1, dt * 15); r.pr = 0; { const q = Math.exp(-dt * 13); r.whip *= q; r.wy *= q; r.wv = r.wyv = 0; }
+    const slide = clamp((I.brake ? .45 : 0) + (r.rev ? .4 : 0) + clamp(r.tslip * .85, 0, .55) + I.gas * Math.max(0, Math.abs(r.steerV) - .45) * .3 * clamp(1.3 - sp / 26, 0, 1) + (r.ai && r.slide > 3 ? .14 : 0), 0, .75), into = clamp(bank * Math.sign(-r.steerV) * 9, -4, 9);
+    const load = clamp((Nf + Nb) / GRAV, r.ai ? .6 : .12, 1.55), g = (S.grip + into) * load * (1 - slide * .55) * (r.wob > 0 ? .7 : 1), dl = clamp(-vL * (r.ai ? 8.5 : 13) * dt, -g * dt, g * dt); r.fy = dl / dt; vL += dl - GRAV * (real ? bank / (1 + bank * bank) : bank * .35) * dt; r.slide = Math.abs(vL); r.slip = Math.atan2(vL, Math.max(4, vF));
+    const ty = r.steerV * S.turn * Math.min(1, sp / 4) / (1 + (sp / 17) ** 2) * (1 + slide * .75) * (vF < -.3 ? -1 : 1) * clamp(.12 + Nf / (GRAV * .42), r.ai ? .6 : .12, 1) * (1 + (I.brake && Nf > GRAV * .55 ? .12 : 0)); 
+    let tw = ty; if (vF > 2.5) { const wm = g / vF, over = r.ai ? 1.35 : 1.02, st = Math.sign(r.steerV), be = Math.min(.95, slide * 1.35) * Math.abs(r.steerV), tgt = -st * (be + .1); tw = clamp(ty, -wm * over, wm * over); if (!r.ai) { const er = r.slip - tgt; tw += (st && er * st > 0 ? Math.min(be * 4, Math.abs(er) * 4.5) * st : 0); const ex = Math.abs(r.slip) - be - .16; if (ex > 0) tw += Math.sign(r.slip) * Math.min(3.2, ex * 7) * smooth(2.5, 7, sp); } }
+    r.yr += (tw - r.yr) * Math.min(1, dt * 11); r.yaw += r.yr * dt;
+    const e = wrapA(r.pitch - sa), wt = r.ai ? 0 : I.lean * (S.cage ? 0 : S.quad ? 13 : I.lean > 0 ? 17 : 11), hang = Nf < .4 && Nb > 0;
+    let tq = ((Nf - Nb) * hx + r.aL * hc * (r.ai ? .25 : S.cage ? .4 : S.quad ? .55 : .74)) / J + wt; if (r.ai) tq -= e * 60; else { tq -= e * 5; if (hang) tq += Math.sin(clamp(e, -.2, 1.2)) * 6.4 / J; if (e > .5) tq -= (e - .5) * (I.lean > .4 ? 45 : 60) + r.pr * 4; if (e < -.35) tq -= (e + .35) * 55; }
+    r.pr = clamp(r.pr + tq * dt, -7, 7) * Math.exp(-dt * (r.ai ? 9 : hang ? 4.2 : 3.2)); r.pitch = wrapA(r.pitch + r.pr * dt); r.lift = hang && e > .16 && sp > 3 ? r.lift + dt : 0; { const q = Math.exp(-dt * 13); r.whip *= q; r.wy *= q; r.wv = r.wyv = 0; }
     r.lean += (r.steerV * clamp(sp / 9, .1, 1) - r.lean) * Math.min(1, dt * 8); r.vx = 0;
     const ny = r.yaw, s2 = Math.sin(ny), c2 = Math.cos(ny); r.vx = sy * vF + cy * vL; r.vz = cy * vF - sy * vL; void s2; void c2;
-    const wv = Math.sin(performance.now() / 45) * r.wob * .25; const rt = Math.atan(bank) * (S.quad ? 1 : real ? .55 + .45 * smooth(.4, 1.1, Math.abs(bank)) : .55) - (S.quad ? -.06 : .62) * r.lean + wv; r.roll += (rt - r.roll) * Math.min(1, dt * 13);
+    const wv = Math.sin(performance.now() / 45) * r.wob * .25; const rt = Math.atan(bank) * (S.quad ? 1 : real ? .55 + .45 * smooth(.4, 1.1, Math.abs(bank)) : .55) - (S.quad ? 0 : clamp(.30 + sp * .022, .3, .74)) * r.lean + (S.quad ? clamp(r.al * (S.hide ? .011 : S.cage ? .007 : .0075), -.17, .17) : 0) + wv; r.al += (r.fy - r.al) * Math.min(1, dt * 8); r.roll += (rt - r.roll) * Math.min(1, dt * 13);
     r.trickT = Math.max(0, r.trickT - dt * 5);
   } else {
     if (r.turnTo) { const k = clamp(r.turnTo, -6 * dt, 6 * dt); r.yaw += k; r.turnTo -= k; r.pitch += wrapA((r.ls || 0) - r.pitch) * Math.min(1, dt * 6); }
     const st = r.steerV * (r.ai || S.cage ? .32 : S.quad ? .2 : .1) * dt; r.yaw += st; const cs = Math.cos(st), sn = Math.sin(st), vx = r.vx; r.vx = vx * cs + r.vz * sn; r.vz = r.vz * cs - vx * sn;
     if ((r.lsT = (r.lsT || 0) - dt) <= 0) { r.ls = landingSlope(r, G); r.lsT = .1; }
     // flips carry momentum: throw it, tuck, then open up and spot the landing
-    let tq = I.lean * S.air * 3.6 - r.pr * 1.1; if (Math.abs(I.lean) < .2) { const e = wrapA(r.ls - r.pitch); tq = (clamp(e * (r.ai ? 5 : 2.2), -3, 3) + I.gas * .12 - I.brake * .9 - r.pr) * (r.ai ? 8 : 6.5); }
-    r.pr = clamp(r.pr + tq * dt, -S.air * 1.12, S.air * 1.12); r.pitch += r.pr * dt; r.turn += r.pr * dt; r.tg -= dt;
+    let tq = I.lean * S.air * 3.6 - r.pr * 1.1; if (Math.abs(I.lean) < .2) { const e = wrapA(r.ls - r.pitch); tq = (clamp(e * (r.ai ? 5 : 2.2), -3, 3) + I.gas * .45 - I.brake * 1.7 - r.pr) * (r.ai ? 8 : 5); } r.ws += I.brake ? -r.ws * Math.min(1, dt * 12) : I.gas ? (S.vmax * 1.25 - r.ws) * Math.min(1, dt * 3.4) : -r.ws * dt * .25; r.aL *= 1 - Math.min(1, dt * 10); r.al *= 1 - Math.min(1, dt * 5); r.fy = 0; r.lift = 0;
+    r.pr = clamp(r.pr + tq * dt, -Math.max(7, S.air * 1.12), Math.max(7, S.air * 1.12)); r.pitch += r.pr * dt; r.turn += r.pr * dt; r.tg -= dt;
     if (!S.cage) { // whip: the bike lays over first, the back end swings out after it, spinning wheels and gas pull it straight
       const want = (r.ai ? r.aw : r.steerV) * (S.quad ? .5 : 1.12) * smooth(.12, .6, r.tg), hold = Math.abs(want) > Math.abs(r.whip) * .8 && Math.abs(want) > .1, k = hold ? 17 : 30 + I.gas * 16;
       r.wv += (k * (want - r.whip) - 1.25 * Math.sqrt(k) * r.wv) * dt; r.whip = clamp(r.whip + r.wv * dt, -1.25, 1.25); r.wyv += (k * .95 * (r.whip - r.wy) - 1.35 * Math.sqrt(k) * r.wyv) * dt; r.wy = clamp(r.wy + r.wyv * dt, -1.25, 1.25);
@@ -144,19 +154,19 @@ function rideOn(r, G, dt, ev) {
   }
   const wl = waterAt(G, r.x, r.z); if (wl !== null && r.y < wl) swim(r, wl, dt, ev); else r.wet = 0;
   r.x += r.vx * dt; r.z += r.vz * dt; r.wob = Math.max(0, r.wob - dt); r.speed = Math.hypot(r.vx, r.vz); r.vF = vF; r.land = Math.max(0, r.land - dt * 3);
-  const sq = I.gas ? .35 + .65 * (r.ground ? clamp(sp / S.vmax, 0, 1) : .8) : .12 + sp / S.vmax * .3; r.rpm += ((r.rev ? .95 : sq) - r.rpm) * Math.min(1, dt * 7); r.spin += vF * dt;
+  const sq = I.gas ? .35 + .65 * (r.ground ? clamp(sp / S.vmax, 0, 1) : .8) : .12 + sp / S.vmax * .3; r.rpm += ((r.rev ? .95 : sq) - r.rpm) * Math.min(1, dt * 7); r.spin += vF * dt; r.spinB += r.ws * dt;
   { const av = clamp((r.vy - (r.pvy ?? r.vy)) / dt + (r.ground ? 0 : 9), -40, 90); r.pvy = r.vy; r.rbv += (-150 * r.rb - 15 * r.rbv - av * .28) * dt; r.rb = clamp(r.rb + r.rbv * dt, -.2, .13); }
   const P = r.pose, w = Math.min(1, dt * 9), tuck = r.ground ? 0 : clamp((Math.abs(r.pr) - 1.8) / 2.2, 0, 1); P.stand += (S.cage ? -P.stand : ((!r.ground || Math.abs(slope) > .12 ? 1 : Math.abs(r.lean) > .4 ? 0 : sp > 14 ? .6 : .1) - P.stand)) * w; P.crouch += ((r.preHeld ? 1.6 : Math.max(r.land * 1.4, tuck * 1.25)) - P.crouch) * w * 1.4; P.lean += (I.lean - P.lean) * w;
 }
 function drawRacer(r, dt, G) {
   const S = r.spec;
   const { g, body, steer, wheels } = r.m; r.piv += ((r.ground && !r.crash ? 0 : .75) - r.piv) * Math.min(1, dt * 12);
-  const c = r.crash ? 0 : r.comp, wh = !S.cage && (Math.abs(r.whip) > .002 || Math.abs(r.wy) > .002); g.rotation.set(-r.pitch, r.yaw, r.roll); _a.set(0, r.piv, 0).applyEuler(g.rotation); g.position.set(r.x - _a.x, r.y + c + r.piv - _a.y, r.z - _a.z); if (r.crash) g.position.y += .15;
-  r.fly = null; if (wh) { g.updateMatrixWorld(true); r.fly = (r.flyM ||= new THREE.Matrix4()).copy(g.matrixWorld); const p = _b.set(0, .95, .42).multiplyScalar(S.sc || 1), hold = _c.copy(p).applyMatrix4(r.fly), lay = S.quad ? .9 : 1.24; g.rotation.set(-r.pitch + .2 * Math.abs(r.wy), r.yaw + r.wy * .98, r.roll - r.whip * lay); _a.copy(p).applyEuler(g.rotation); g.position.copy(hold).sub(_a); }
+  const c = r.crash ? 0 : r.comp, whp = !S.cage && (Math.abs(r.whip) > .002 || Math.abs(r.wy) > .002); g.rotation.set(-r.pitch, r.yaw, r.roll); _a.set(0, r.piv, 0).applyEuler(g.rotation); g.position.set(r.x - _a.x, r.y + c + r.piv - _a.y, r.z - _a.z); if (r.crash) g.position.y += .15;
+  r.fly = null; if (whp) { g.updateMatrixWorld(true); r.fly = (r.flyM ||= new THREE.Matrix4()).copy(g.matrixWorld); const p = _b.set(0, .95, .42).multiplyScalar(S.sc || 1), hold = _c.copy(p).applyMatrix4(r.fly), lay = S.quad ? .9 : 1.24; g.rotation.set(-r.pitch + .2 * Math.abs(r.wy), r.yaw + r.wy * .98, r.roll - r.whip * lay); _a.copy(p).applyEuler(g.rotation); g.position.copy(hold).sub(_a); }
   body.position.y = -c * .8; body.rotation.x = -r.sp * (r.crash ? 0 : 1); body.rotation.z = S.cage ? r.steerV * clamp(r.speed / 60, 0, .13) : 0;
   const st = clamp(r.steerV * (r.ground ? .42 : .25) / (1 + r.speed / 18) + (r.ground ? r.slip * .9 : -r.wy * .85), -.75, .75); if (S.cage) steer.rotation.z = -st * 3; else steer.rotation.y = st;
-  for (const [w, rad, f, s] of wheels) { w.rotation.set(r.spin / rad, f ? st : 0, 0, 'YXZ'); // each wheel finds its own ground
-    let up = 0; if (r.ground && !r.crash && G && !r.onT) { const a = Math.sin(r.yaw), b = Math.cos(r.yaw), X = w.position.x, Z = w.position.z; up = clamp(G.at(r.x + a * Z + b * X, r.z + b * Z - a * X) - (r.y + c + r.slope * Z + r.bank * X * (S.quad ? 1 : 0)), -.12, S.hide ? .34 : .16); if (!S.quad) up *= .7; } w.position.y += (rad + up - w.position.y) * Math.min(1, dt * 26); }
+  for (const [w, rad, f, s] of wheels) { w.rotation.set((f ? r.spin : r.spinB) / rad, f ? st : 0, 0, 'YXZ'); // each wheel finds its own ground
+    let up = 0; if (r.ground && !r.crash && G && !r.onT) { const a = Math.sin(r.yaw), b = Math.cos(r.yaw), X = w.position.x, Z = w.position.z; up = clamp(G.at(r.x + a * Z + b * X, r.z + b * Z - a * X) - (r.y + c + Math.sin(r.pitch) * Z + (S.quad ? Math.tan(r.roll) * X : 0)) + rad * (1 - Math.cos(r.pitch)), -.15, S.hide ? .36 : .19); if (!S.quad) up *= .85; } w.position.y += (rad + up - w.position.y) * Math.min(1, dt * 26); }
   if (!r.crash || S.cage) poseRider(r.R, r); if (!S.hide) drawRider(r.R);
 }
 /* ---------- rivals ---------- */
