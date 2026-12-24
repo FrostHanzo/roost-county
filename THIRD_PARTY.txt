@@ -221,3 +221,7 @@ Ground: brown_mud_dry, dry_ground_rocks, forrest_ground_01, rock_face_03, cliff_
 Skies: kloofendal_48d_partly_cloudy, kloofendal_38d_partly_cloudy, qwantani_late_afternoon, belfast_sunset (pure sky versions)
 Plants and rocks: island_tree_01, island_tree_02, fir_sapling_medium, searsia_lucida, wild_rooibos_bush, grass_medium_01, grass_medium_02,
 rock_07, rock_09, namaqualand_boulder_02, namaqualand_boulder_05
+
+MakeHuman base mesh, body shape and joint weights (makehumancommunity.org)
+Assets dedicated to the public domain under CC0 1.0: https://github.com/makehumancommunity/makehuman
+Used only as the body under the rider's gear. The jersey, pants, gloves, boots, helmet, bikes, quad, buggy and truck are original to this game.

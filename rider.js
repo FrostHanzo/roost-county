@@ -33,7 +33,7 @@ function poseRider(R, r) { // local pose from riding state, then into the world
   j.pelvis.y += r.rb; j.chest.y += r.rb * 1.15; j.pelvis.x += r.whip * .1;
   _c.subVectors(j.chest, j.pelvis).normalize(); j.head.copy(j.chest).addScaledVector(_c, .12); j.head.y += .1; j.head.z += .045;
   // in a whip the bike moves under the rider: hands and feet stay on it, head and shoulders keep facing down the track
-  r.m.body.updateWorldMatrix(true, false); const B = r.m.body.matrixWorld, F = r.fly || B, a2 = r.fly ? Math.min(1, Math.abs(r.whip) * 1.25) : 0;
+  r.m.body.updateWorldMatrix(true, false); const B = r.m.body.matrixWorld; R.up.set(0, 1, .05).transformDirection(B); const F = r.fly || B, a2 = r.fly ? Math.min(1, Math.abs(r.whip) * 1.25) : 0;
   const ax = V3(1, 0, 0).transformDirection(B).lerp(V3(1, 0, 0).transformDirection(F), a2 * .7).normalize();
   for (const n of JN) { const w = a2 * ({ pelvis: .38, chest: .66, head: .82 }[n] || 0); if (w) { _a.copy(j[n]).applyMatrix4(F); j[n].applyMatrix4(B).lerp(_a, w); } else j[n].applyMatrix4(B); }
   for (let q = 0; q < 3; q++) { // arms and legs only reach so far
@@ -43,14 +43,6 @@ function poseRider(R, r) { // local pose from riding state, then into the world
   }
   j.sl.copy(j.chest).addScaledVector(ax, .2); j.sr.copy(j.chest).addScaledVector(ax, -.2); const pole = (x, y, z) => V3(x, y, z).transformDirection(B);
   bend(j.sl, j.hl, .34, pole(.8, .25, -.5), j.el); bend(j.sr, j.hr, .34, pole(-.8, .25, -.5), j.er); bend(j.pelvis, j.fl, .45, pole(.35, .5, 1), j.kl); bend(j.pelvis, j.fr, .45, pole(-.35, .5, 1), j.kr);
-}
-function drawRider(R) {
-  const j = R.j; const put = (m, a, b) => { _a.subVectors(b, a); const d = _a.length() || .001; m.position.addVectors(a, b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(UP, _a.divideScalar(d)); m.scale.set(1, d, 1); };
-  for (const [a, b, m] of R.L) put(m, j[a], j[b]);
-  _b.subVectors(j.chest, j.pelvis).normalize(); _c.subVectors(j.sl, j.sr); _c.addScaledVector(_b, -_c.dot(_b)).normalize(); _a.crossVectors(_c, _b);
-  _m.makeBasis(_c, _b, _a); _q.setFromRotationMatrix(_m); R.torso.position.copy(j.pelvis); R.torso.quaternion.copy(_q); R.head.position.copy(j.head);
-  if (!R.limp) { _b.set(0, 1, 0).lerp(V3().subVectors(j.head, j.chest).normalize(), .5).normalize(); _c.addScaledVector(_b, -_c.dot(_b)).normalize(); _a.crossVectors(_c, _b); _q.setFromRotationMatrix(_m.makeBasis(_c, _b, _a)); } R.head.quaternion.copy(_q);
-  R.feet.forEach((m, i) => { const s = i ? 'r' : 'l'; m.position.copy(j['f' + s]); _b.subVectors(j['k' + s], j['f' + s]).normalize(); _c.subVectors(j.sl, j.sr); _c.addScaledVector(_b, -_c.dot(_b)).normalize(); _a.crossVectors(_c, _b); m.quaternion.setFromRotationMatrix(_m.makeBasis(_c, _b, _a)); });
 }
 function goLimp(R, vel, spin) { R.limp = true; for (const n of JN) { const o = _a.subVectors(R.j[n], R.j.pelvis); const v = V3(vel.x + spin * o.y * vel.x * .12 + (Math.random() - .5) * 2, vel.y + 2.5 - spin * .6 * (o.x * vel.x + o.z * vel.z) * .12, vel.z + spin * o.y * vel.z * .12 + (Math.random() - .5) * 2); R.p[n].copy(R.j[n]).addScaledVector(v, -1 / 120); } R.len = LINKS.map(([a, b]) => R.j[a].distanceTo(R.j[b])); }
 function limpStep(R, G, dt) {
