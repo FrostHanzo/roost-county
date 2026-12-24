@@ -213,3 +213,11 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Poly Haven photographs and 3D scans (polyhaven.com)
+Dedicated to the public domain under CC0 1.0: https://polyhaven.com/license
+Fetched from the CC0 mirrors at https://github.com/zuujis-cc0, then shrunk and repacked into photos.js.
+Ground: brown_mud_dry, dry_ground_rocks, forrest_ground_01, rock_face_03, cliff_side, snow_02, plywood
+Skies: kloofendal_48d_partly_cloudy, kloofendal_38d_partly_cloudy, qwantani_late_afternoon, belfast_sunset (pure sky versions)
+Plants and rocks: island_tree_01, island_tree_02, fir_sapling_medium, searsia_lucida, wild_rooibos_bush, grass_medium_01, grass_medium_02,
+rock_07, rock_09, namaqualand_boulder_02, namaqualand_boulder_05

@@ -18,13 +18,13 @@ function makePost(rend) {
   const fin = mat(`uniform sampler2D t,b,a;uniform float ex,sp,tm,warm;uniform vec2 px;
     vec3 film(vec3 c){c*=ex*1.16/.6;c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
     float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23))+tm)*43758.5);}
-    void main(){vec2 q=v-vec2(.5,.47);float e=smoothstep(.16,.62,length(q))*sp;vec3 c=texture2D(t,v).rgb;if(!(c.r>=0.&&c.g>=0.&&c.b>=0.))c=vec3(0.);
-      if(e>.01){float j=h(v*917.)*.5;for(int i=1;i<7;i++)c+=texture2D(t,v-q*e*.036*(float(i)+j)/6.).rgb;c/=7.;}
+    void main(){vec2 q=v-vec2(.5,.47);float e=smoothstep(.24,.7,length(q))*sp;vec3 c=texture2D(t,v).rgb;if(!(c.r>=0.&&c.g>=0.&&c.b>=0.))c=vec3(0.);
+      if(e>.01){float j=h(v*917.)*.5;for(int i=1;i<7;i++)c+=texture2D(t,v-q*e*.017*(float(i)+j)/6.).rgb;c/=7.;}
       else{vec3 n=texture2D(t,v+vec2(px.x,0.)).rgb+texture2D(t,v-vec2(px.x,0.)).rgb+texture2D(t,v+vec2(0.,px.y)).rgb+texture2D(t,v-vec2(0.,px.y)).rgb;c=max(vec3(0.),c+clamp((c-n*.25)*.35,-.12,.12));}
       float o=texture2D(a,v).r,l=dot(c,vec3(.3,.6,.1));c*=mix(mix(vec3(.62,.5,.44),vec3(1.),o)*mix(.55,1.,o),vec3(1.),smoothstep(1.,2.4,l));
-      c+=texture2D(b,v).rgb*.11;c=film(c);float y=dot(c,vec3(.3,.59,.11));c=mix(vec3(y),c,.93);c=mix(c,c*c*(3.-2.*c),.16);
+      c+=texture2D(b,v).rgb*.11;c=film(c);float y=dot(c,vec3(.3,.59,.11));c=mix(vec3(y),c,.93);c=mix(c,c*c*(3.-2.*c),.07);
       c*=mix(vec3(.96,.99,1.05),vec3(1.05,1.,.93),smoothstep(.1,.75,y)*warm+(1.-warm)*.5);
-      c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(.41667))-.055,step(.0031308,c));gl_FragColor=vec4(c+(h(v*731.)-.5)*.022,1.);}`, { t: main.texture, b: mips[0].texture, a: aoB.texture, ex: 1, sp: 0, tm: 0, warm: 1, px: v2() });
+      c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(.41667))-.055,step(.0031308,c));gl_FragColor=vec4(c+(h(v*731.)-.5)*.014,1.);}`, { t: main.texture, b: mips[0].texture, a: aoB.texture, ex: 1, sp: 0, tm: 0, warm: 1, px: v2() });
   const pass = (m, to) => { quad.material = m; rend.setRenderTarget(to); rend.render(sc, oc); }, sz = v2(), P = { ao: true };
   P.render = (scene, cam, o) => {
     rend.getDrawingBufferSize(sz); if (main.width !== sz.x || main.height !== sz.y) { main.setSize(sz.x, sz.y); const w = Math.max(2, sz.x >> 1), h = Math.max(2, sz.y >> 1); aoA.setSize(w, h); aoB.setSize(w, h); mips.forEach((m, i) => m.setSize(Math.max(2, sz.x >> i + 1), Math.max(2, sz.y >> i + 1))); }
