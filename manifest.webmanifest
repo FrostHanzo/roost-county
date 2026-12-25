@@ -2,7 +2,7 @@
   "name": "Roost County",
   "short_name": "Roost County",
   "description": "A free 3D off-road racing and freestyle game. Dirt bikes, quads, buggies and big trucks.",
-  "id": "./",
+  "id": "/roost-county/",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
