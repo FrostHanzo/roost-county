@@ -53,7 +53,7 @@ function makeRacer(kind, color, trim, name, scene, num) {
   R.g.visible = !MACHINES[kind].hide; return { spec: MACHINES[kind], kind, color, name, m, R, in: { gas: 0, brake: 0, steer: 0, lean: 0, pre: false, clutch: false, trick: null }, pose: { stand: 0, crouch: 0, lean: 0 } };
 }
 function place(r, x, z, yaw, G, sp = 0) {
-  Object.assign(r, { x, z, y: G.at(x, z), yaw, vx: Math.sin(yaw) * sp, vz: Math.cos(yaw) * sp, vy: 0, pitch: 0, pr: 0, roll: 0, yr: 0, lean: 0, whip: 0, wv: 0, wy: 0, wyv: 0, wpk: 0, aw: 0, tg: 9, rb: 0, rbv: 0, whipT: 0, steerV: 0, comp: 0, ground: true, airT: 0, offT: 0, turn: 0, pre: 0, preHeld: false, popT: 0, rev: 0, boost: 0, crash: 0, wob: 0, tr: null, trickT: 0, holds: {}, autoF: 0, spun: 0, spinL: 0, held: null, combo: 0, speed: sp, spin: 0, piv: 0, slope: 0, rpm: 0, land: 0, slide: 0, wheelie: 0, imp: 0, sp: 0, sv: 0, pvF: sp, slip: 0, bank: 0, lastSlope: 0, turnTo: 0, wall: 0, onT: null, lastT: null, fromT: null, tMem: 0, rs: 0, ws: sp, aL: 0, al: 0, fy: 0, nf: 1, nb: 1, tslip: 0, lift: 0, spinB: 0, bott: 0, steep: 0, edge: 0, hop: 0, lip: null, wet: 0, sunk: 0, skim: 0, startX: x, startZ: z, topY: 0 });
+  Object.assign(r, { x, z, y: G.at(x, z), yaw, vx: Math.sin(yaw) * sp, vz: Math.cos(yaw) * sp, vy: 0, pitch: 0, pr: 0, roll: 0, yr: 0, lean: 0, whip: 0, wv: 0, wy: 0, wyv: 0, wpk: 0, aw: 0, tg: 9, rb: 0, rbv: 0, whipT: 0, steerV: 0, comp: 0, ground: true, airT: 0, offT: 0, turn: 0, pre: 0, preHeld: false, popT: 0, rev: 0, boost: 0, crash: 0, wob: 0, tr: null, trickT: 0, holds: {}, autoF: 0, flipTo: 0, want: null, wantT: 0, spun: 0, spinL: 0, held: null, combo: 0, speed: sp, spin: 0, piv: 0, slope: 0, rpm: 0, land: 0, slide: 0, wheelie: 0, imp: 0, sp: 0, sv: 0, pvF: sp, slip: 0, bank: 0, lastSlope: 0, turnTo: 0, wall: 0, onT: null, lastT: null, fromT: null, tMem: 0, rs: 0, ws: sp, aL: 0, al: 0, fy: 0, nf: 1, nb: 1, tslip: 0, lift: 0, spinB: 0, bott: 0, steep: 0, edge: 0, hop: 0, lip: null, wet: 0, sunk: 0, skim: 0, startX: x, startZ: z, topY: 0 });
   r.R.limp = false; const S = r.spec; r.pitch = Math.atan2(G.at(x + Math.sin(yaw) * S.wb / 2, z + Math.cos(yaw) * S.wb / 2) - G.at(x - Math.sin(yaw) * S.wb / 2, z - Math.cos(yaw) * S.wb / 2), S.wb);
 }
 function landingSlope(r, G) { let x = r.x, z = r.z, y = r.y, vy = r.vy; for (let t = 0; t < 45; t++) { vy -= GRAV * .08; x += r.vx * .08; z += r.vz * .08; y += vy * .08; if (y <= (G.rigs ? rigTop(G, x, z, y) : G.at(x, z))) { r.tg = t * .08; break; } } const hd = r.spinL ? Math.atan2(r.vx, r.vz) : r.yaw, s = Math.sin(hd) * 1.2, c = Math.cos(hd) * 1.2; return Math.atan2(G.at(x + s, z + c) - G.at(x - s, z - c), 2.4); }
@@ -91,7 +91,7 @@ function rideOn(r, G, dt, ev) {
     ay += Nf + Nb;
     if (r.airT > .28) { // touchdown
       let imp = vyG - r.vy; if (real) { const n = 1 + slope * slope; imp /= Math.sqrt(n + bank * bank); vF = (vF + r.vy * slope) / n; r.rs = slope; } const e = wrapA(r.pitch - sa), ae = Math.abs(e); r.imp = imp;
-      if (!r.ai && (ae > S.tol || (r.trickT > .4 && !STUNTS[r.tr].land))) return crash(r, G, ev, r.trickT > .4 && !STUNTS[r.tr].land ? 'Still mid-trick' : e > 0 ? 'Looped out' : 'Nose first');
+      if (!r.ai && (ae > S.tol || (r.trickT > .55 && !STUNTS[r.tr].land))) return crash(r, G, ev, r.trickT > .55 && !STUNTS[r.tr].land ? 'Still mid-trick' : e > 0 ? 'Looped out' : 'Nose first');
       if (imp > ((S.hard || 21) + (r.ai ? 9 : 0) + (real ? 2.5 : 0))) return crash(r, G, ev, 'Came down flat');
       if (!r.ai && r.spun) { const off = Math.abs(wrapA(r.yaw - Math.atan2(r.vx, r.vz))); if (off > .9 && Math.hypot(r.vx, r.vz) > 4) return crash(r, G, ev, 'Landed it sideways'); } if (r.trickT > .5 && r.tr) r.held = r.tr; const side = Math.abs(r.whip) > .4; if (!r.ai && Math.abs(r.whip) > .85) return crash(r, G, ev, 'Landed it sideways'); if (ae > .5 || side) { r.wob = .7; vF *= .82; } if (imp > 8.5) vF *= 1 - clamp((imp - 8.5) / 26, 0, .4);
       const clean = ae < .28 && imp < 7.5 && !side; if (clean && r.airT > .6) r.boost = .35; r.land = Math.min(1, imp / 12);
@@ -137,18 +137,21 @@ function rideOn(r, G, dt, ev) {
     const st = r.steerV * (r.ai || S.cage ? .32 : S.quad ? .2 : .1) * dt; r.yaw += st; const cs = Math.cos(st), sn = Math.sin(st), vx = r.vx; r.vx = vx * cs + r.vz * sn; r.vz = r.vz * cs - vx * sn;
     if ((r.lsT = (r.lsT || 0) - dt) <= 0) { r.ls = landingSlope(r, G); r.lsT = .1; }
     // flips carry momentum: throw it, tuck, then open up and spot the landing
-    if (I.move === 'back' || I.move === 'front') { r.autoF = I.move === 'back' ? 1 : -1; r.flipFrom = r.turn; } else if (I.move && !r.spinL) r.spinL = (I.move === 'spinl' ? 1 : -1) * Math.PI * 2;
-    if (r.autoF) { I.lean = r.autoF; if (Math.abs(r.turn - r.flipFrom) > 4.5) r.autoF = 0; } // flick it and the rider commits to a full turn
-    if (r.spinL) { const q = Math.min(Math.abs(r.spinL), dt * (S.hide ? 4.2 : S.cage ? 5.4 : 7.4) * Math.min(1, .5 + Math.abs(r.spun) * .9)) * Math.sign(r.spinL); r.yaw += q; r.spun += q; r.spinL -= q; if (Math.abs(r.spinL) < 1e-4) r.spinL = 0; }
-    let tq = I.lean * S.air * 3.6 - r.pr * 1.1; if (Math.abs(I.lean) < .2) { const e = wrapA(r.ls - r.pitch); tq = (clamp(e * (r.ai ? 5 : 2.2), -3, 3) + I.gas * .45 - I.brake * 1.7 - r.pr) * (r.ai ? 8 : 5); } r.ws += I.brake ? -r.ws * Math.min(1, dt * 12) : I.gas ? (S.vmax * 1.25 - r.ws) * Math.min(1, dt * 3.4) : -r.ws * dt * .25; r.aL *= 1 - Math.min(1, dt * 10); r.al *= 1 - Math.min(1, dt * 5); r.fy = 0; r.lift = 0;
-    r.pr = clamp(r.pr + tq * dt, -Math.max(7, S.air * 1.12), Math.max(7, S.air * 1.12)); r.pitch += r.pr * dt; r.turn += r.pr * dt; r.tg -= dt;
+    // a flip or a spin is a commitment: the rider throws it hard enough to come round in the air there is
+    if (I.move) { r.want = I.move; r.wantT = .4; } if (r.want && (r.wantT -= dt) < 0) r.want = null;
+    if (r.want && r.tg < 8 && !r.autoF && !r.spinL) { const f = r.want === 'back' ? 1 : r.want === 'front' ? -1 : 0; if (r.tg > .5) { if (f) { r.autoF = f; r.flipTo = r.turn + f * Math.PI * 2 + wrapA((r.ls || 0) - r.pitch); } else r.spinL = (r.want === 'spinl' ? 1 : -1) * Math.PI * 2; } r.want = null; }
+    if (!r.ai && !r.autoF && Math.abs(I.lean) > .6 && r.turn * I.lean > .55 && r.tg > .5 && r.tg < 8) { r.autoF = Math.sign(I.lean); r.flipTo = Math.PI * 2 * r.autoF * (Math.floor(Math.abs(r.turn) / 6.284) + 1) + wrapA((r.ls || 0) - r.pitch + r.turn); } // holding the stick over does it too
+    const flipping = r.autoF ? r.flipTo - r.turn : 0; if (r.autoF && flipping * r.autoF < .3) r.autoF = 0;
+    if (r.spinL) { const q = Math.min(Math.abs(r.spinL), dt * clamp(Math.abs(r.spinL) / Math.max(.12, r.tg - .22), S.hide ? 4.5 : 5.6, S.hide ? 8 : 11)) * Math.sign(r.spinL); r.yaw += q; r.spun += q; r.spinL -= q; if (Math.abs(r.spinL) < 1e-4) r.spinL = 0; }
+    let tq = I.lean * S.air * 3.6 - r.pr * 1.1; if (Math.abs(I.lean) < .2) { const e = wrapA(r.ls - r.pitch); tq = (clamp(e * (r.ai ? 5 : 2.2), -3, 3) + I.gas * .45 - I.brake * 1.7 - r.pr) * (r.ai ? 8 : 5); } if (r.autoF) tq = (r.autoF * clamp(flipping * r.autoF / Math.max(.1, r.tg - .2) * 1.12, S.hide ? 3.6 : 4.6, S.hide ? 8 : 11) - r.pr) * 13; r.ws += I.brake ? -r.ws * Math.min(1, dt * 12) : I.gas ? (S.vmax * 1.25 - r.ws) * Math.min(1, dt * 3.4) : -r.ws * dt * .25; r.aL *= 1 - Math.min(1, dt * 10); r.al *= 1 - Math.min(1, dt * 5); r.fy = 0; r.lift = 0;
+    r.pr = clamp(r.pr + tq * dt, r.autoF ? -11 : -Math.max(7, S.air * 1.12), r.autoF ? 11 : Math.max(7, S.air * 1.12)); r.pitch += r.pr * dt; r.turn += r.pr * dt; r.tg -= dt;
     if (!S.cage) { // whip: the bike lays over first, the back end swings out after it, spinning wheels and gas pull it straight
       const want = (r.ai ? r.aw : r.spinL ? 0 : r.steerV) * (S.quad ? .5 : 1.12) * smooth(.12, .6, r.tg), hold = Math.abs(want) > Math.abs(r.whip) * .8 && Math.abs(want) > .1, k = hold ? 17 : 30 + I.gas * 16;
       r.wv += (k * (want - r.whip) - 1.25 * Math.sqrt(k) * r.wv) * dt; r.whip = clamp(r.whip + r.wv * dt, -1.25, 1.25); r.wyv += (k * .95 * (r.whip - r.wy) - 1.35 * Math.sqrt(k) * r.wyv) * dt; r.wy = clamp(r.wy + r.wyv * dt, -1.25, 1.25);
       const m = Math.abs(r.whip); r.wpk = Math.max(r.wpk, m); if (m > .45) r.whipT += dt;
     }
     r.lean += (r.steerV * .5 - r.lean) * Math.min(1, dt * 5); r.roll += ((S.cage ? -r.steerV * .22 : 0) - r.roll) * Math.min(1, dt * 5);
-    if (I.trick && !S.cage && r.airT > .12 && (r.tr === I.trick || r.trickT < .3)) { r.tr = I.trick; r.trickT = Math.min(1, r.trickT + dt * STUNTS[r.tr].sp); if (r.trickT > .85) r.holds[r.tr] = (r.holds[r.tr] || 0) + dt; } else r.trickT = Math.max(0, r.trickT - dt * 4.8);
+    if (I.trick && !S.cage && r.airT > .12 && (r.tr === I.trick || r.trickT < .3)) { r.tr = I.trick; r.trickT = Math.min(1, r.trickT + dt * STUNTS[r.tr].sp * 1.45); if (r.trickT > .85) r.holds[r.tr] = (r.holds[r.tr] || 0) + dt; } else r.trickT = Math.max(0, r.trickT - dt * 7);
     r.topY = Math.max(r.topY, r.y - gy);
   }
   const wl = waterAt(G, r.x, r.z); if (wl !== null && r.y < wl) swim(r, wl, dt, ev); else r.wet = 0;

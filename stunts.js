@@ -38,9 +38,9 @@ const STUNT_AT = {}; for (const k in STUNTS) STUNT_AT[STUNTS[k].combo.join(' ')]
 // turns held buttons and flicks of the stick into a stunt, a flip or a 360
 const makeStuntPad = () => {
   const P = { held: 0, last: '', lastT: 0, now: 0 };
-  P.read = (dt, x, y, b1, b2, mod) => { // x: right is +, y: down is +
+  P.read = (dt, x, y, b1, b2, mod, pre, air) => { // x: right is +, y: down is +
     P.now += dt; const dir = Math.max(Math.abs(x), Math.abs(y)) < .5 ? '' : Math.abs(y) >= Math.abs(x) ? (y > 0 ? 'down' : 'up') : x > 0 ? 'right' : 'left', out = { trick: null, move: null, busy: b1 || b2 || mod };
-    if (dir && dir !== P.last) { const pair = P.now - P.lastT < .6 ? P.last + '>' + dir : ''; if (mod && !b1 && !b2) out.move = { 'up>down': 'back', 'down>up': 'front', 'left>right': 'spinr', 'right>left': 'spinl' }[pair] || null; P.last = out.move ? '' : dir; P.lastT = P.now; } else if (dir) P.lastT = P.now;
+    P.load = mod || pre ? .35 : Math.max(0, (P.load || 0) - dt); if (dir && dir !== P.last) { const pair = P.now - P.lastT < .8 ? P.last + '>' + dir : ''; if (P.load > 0 && !b1 && !b2 && (air || /up|down/.test(dir))) out.move = { 'up>down': 'back', 'down>up': 'front', 'left>right': 'spinr', 'right>left': 'spinl' }[pair] || null; P.last = out.move ? '' : dir; P.lastT = P.now; } else if (dir) P.lastT = P.now;
     if (b1 || b2) { P.held += dt; const b = (mod ? 'T' : '') + (b1 ? '1' : '') + (b2 ? '2' : ''); if (P.held > .05) out.trick = dir ? STUNT_AT[b + ' ' + dir] : P.held > .16 ? STUNT_AT[b + ' ' + (b1 && !b2 && !mod ? 'left' : 'up')] : null; } else P.held = 0; return out;
   }; return P;
 };
