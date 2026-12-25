@@ -2,6 +2,7 @@
 {
   const $ = i => document.getElementById(i), web = location.protocol === 'https:' && !/claude|anthropic/.test(location.hostname), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), file = location.protocol === 'file:';
   const say = t => { $('appNote').textContent = t; }, standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  $('winApp').hidden = !(web && /Windows/.test(navigator.userAgent)); // the desktop version, which updates itself
   if ((web || local) && 'serviceWorker' in navigator && !/test/.test(location.hash)) {
     $('getIt').hidden = false; let ask = null; const btn = $('install'); btn.hidden = !!standalone; if (standalone) say('Installed. It plays without the internet, and new versions arrive when you are online.');
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; }); addEventListener('appinstalled', () => { btn.hidden = true; say('Installed. Look for Roost County with your other apps.'); });
