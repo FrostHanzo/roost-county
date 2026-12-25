@@ -53,7 +53,7 @@ h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:ital
 .stat{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:10px;font-size:14px}.stat i{height:8px;background:#22353f;display:block}.stat i::before{content:"";display:block;height:100%;width:var(--v);background:var(--hi)}
 #stats{display:grid;gap:4px}
 .foot,#getIt{display:flex;flex-wrap:wrap;gap:6px}.foot button,#getIt button,#getIt a{flex:1 1 auto;min-height:40px;padding:4px 10px;background:#22353f;border-radius:3px;font-size:15px;color:inherit;text-decoration:none;display:grid;place-items:center}#getIt button{background:var(--teal)}#getIt p{flex-basis:100%;font-size:14px}#getIt p:empty{display:none}.side .by{font-size:14px}
-#vol{z-index:3;background:#14232bcc}#vols{display:grid;grid-template-columns:auto minmax(0,1fr) 48px;gap:14px 16px;align-items:center;font-size:17px}#vols input{width:100%;min-height:36px;accent-color:var(--hi)}#vols output{text-align:right;font-variant-numeric:tabular-nums}@media(max-width:520px){#vols{grid-template-columns:minmax(0,1fr) 48px;gap:2px 12px}#vols label{grid-column:1/-1}}#ctl{z-index:3}#about{z-index:3}#ctl>div{width:min(100%,860px)}#ctl h3{margin:0 0 8px;font:italic 800 24px/1 "Saira Extra Condensed",Impact,sans-serif}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}.cols section{display:grid;gap:8px;align-content:start}.binds{display:grid;gap:4px}.binds div{display:grid;grid-template-columns:1fr minmax(120px,auto);gap:10px;align-items:center;font-size:15px}.binds button{min-height:36px;padding:2px 10px;background:#22353f;border-radius:3px;font-size:15px}.binds em{font-style:normal;color:#b9c3c0;text-align:center}.opt{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}.opt input{width:20px;height:20px;accent-color:var(--hi)}.opt input[type=range]{width:auto;flex:1}#ctl p,#about p{margin:0;font-size:15px}#about h3{margin:0;font:italic 800 24px/1 "Saira Extra Condensed",Impact,sans-serif}#about ul{margin:0;padding-left:20px;font-size:15px}#about a{color:var(--hi)}
+#book{z-index:3;background:#14232bcc}#book>div{width:min(100%,900px)}#book p{margin:0;font-size:15px}#bookList{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px 22px}#bookList h3{margin:0 0 6px;font-size:18px}#bookList dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center;font-size:15px}#bookList dd{margin:0}#bookList small{color:#b9c3c0}#vol{z-index:3;background:#14232bcc}#vols{display:grid;grid-template-columns:auto minmax(0,1fr) 48px;gap:14px 16px;align-items:center;font-size:17px}#vols input{width:100%;min-height:36px;accent-color:var(--hi)}#vols output{text-align:right;font-variant-numeric:tabular-nums}@media(max-width:520px){#vols{grid-template-columns:minmax(0,1fr) 48px;gap:2px 12px}#vols label{grid-column:1/-1}}#ctl{z-index:3}#about{z-index:3}#ctl>div{width:min(100%,860px)}#ctl h3{margin:0 0 8px;font:italic 800 24px/1 "Saira Extra Condensed",Impact,sans-serif}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}.cols section{display:grid;gap:8px;align-content:start}.binds{display:grid;gap:4px}.binds div{display:grid;grid-template-columns:1fr minmax(120px,auto);gap:10px;align-items:center;font-size:15px}.binds button{min-height:36px;padding:2px 10px;background:#22353f;border-radius:3px;font-size:15px}.binds em{font-style:normal;color:#b9c3c0;text-align:center}.opt{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}.opt input{width:20px;height:20px;accent-color:var(--hi)}.opt input[type=range]{width:auto;flex:1}#ctl p,#about p{margin:0;font-size:15px}#about h3{margin:0;font:italic 800 24px/1 "Saira Extra Condensed",Impact,sans-serif}#about ul{margin:0;padding-left:20px;font-size:15px}#about a{color:var(--hi)}
 @media(max-width:700px){.cols{grid-template-columns:1fr}}
 @media(max-width:760px){.side{height:auto!important;display:grid!important}#events{height:290px;min-height:0}#menu{display:block}.side{clip-path:none;padding:18px;min-height:0}.side h1{font-size:46px}.pick{margin:0;width:100%;border-radius:0}}
 </style>
@@ -63,7 +63,7 @@ h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:ital
     <p>Bikes, quads, big dirt. Squat on the face, let go at the lip.</p>
     <div id="events" role="group" aria-label="Mode"></div>
     <button id="go" disabled>Grading the dirt</button>
-    <div class="foot"><button data-ctl>Controls</button><button data-vol>Volume</button><button data-full>Full screen</button><button data-about>Credits</button></div>
+    <div class="foot"><button data-ctl>Controls</button><button data-book>Stunts</button><button data-vol>Volume</button><button data-full>Full screen</button><button data-about>Credits</button></div>
     <div id="getIt" hidden><button id="install">Install free</button><a id="zip" href="download/roost-county.zip" download>Download zip</a><button id="update" hidden>Update ready, tap to load it</button><p id="appNote"></p></div>
     <p class="by">Created by Matthew Dornick. © 2026</p>
   </div>
@@ -93,9 +93,9 @@ h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:ital
 #arrow{left:50%;top:14px;margin-left:-32px}#song{left:18px;bottom:76px;font-size:20px;text-shadow:0 1px 4px var(--ink)}
 #tip{left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);padding:8px 18px;font:16px/1.35 "Saira Semi Condensed",sans-serif;border-radius:3px;text-align:center;width:max-content;max-width:90vw}
 kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);color:var(--ink);padding:0 7px;border-radius:3px;white-space:nowrap}
-#pauseBtn{position:absolute;pointer-events:auto;left:18px;bottom:18px;min-height:44px;padding:0 16px;background:var(--ink);border-radius:3px;font:15px "Saira Semi Condensed",sans-serif}
+#stunt{left:0;right:0;bottom:150px;text-align:center;font:italic 800 32px/1 "Saira Extra Condensed",Impact,sans-serif;color:var(--hi);text-shadow:0 2px 0 var(--ink),0 0 12px var(--ink)}#pauseBtn,#resetBtn{position:absolute;pointer-events:auto;left:18px;bottom:18px;min-height:44px;padding:0 16px;background:var(--ink);border-radius:3px;font:15px "Saira Semi Condensed",sans-serif}#resetBtn{left:98px}
 #touch{position:fixed;inset:0;pointer-events:none}#touch button{position:absolute;pointer-events:auto;width:70px;height:70px;border-radius:50%;background:#14232bb8;font-weight:600;font-size:14px;border:2px solid #f3ead788;touch-action:none}#touch button.on{background:var(--clay)}
-@media(pointer:coarse){#pauseBtn{left:50%;top:14px;bottom:auto;transform:translateX(-50%)}#br{bottom:auto;top:130px}#mph{font-size:46px}#map canvas{width:120px;height:94px}#tip{bottom:200px}}
+@media(pointer:coarse){#resetBtn{display:none}#pauseBtn{left:50%;top:14px;bottom:auto;transform:translateX(-50%)}#br{bottom:auto;top:130px}#mph{font-size:46px}#map canvas{width:120px;height:94px}#tip{bottom:200px}}
 .sheet{position:fixed;inset:0;display:grid;place-items:center;background:#14232b8c;overflow:auto;padding:16px;touch-action:pan-y}
 .sheet>div{background:var(--ink);padding:24px 28px;border-radius:4px;width:min(100%,560px);display:grid;gap:16px}
 .sheet h2{font-size:46px;color:var(--hi)}
@@ -111,14 +111,15 @@ kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);colo
   <div id="song"></div>
   <div id="bars"><span>Preload</span><div id="pre"><i></i></div><span>Clutch</span><div id="rev"><i></i></div></div>
   <div id="br"><div id="mph">0</div><small>mph</small></div>
-  <button id="pauseBtn">Pause</button>
+  <div id="stunt" aria-live="off"></div>
+  <button id="pauseBtn">Pause</button><button id="resetBtn">Reset</button>
 </section>
 <section id="touch" hidden></section>
 <div id="padHint" aria-hidden="true"></div>
 <section class="sheet" id="pause" hidden><div>
   <h2>Paused</h2>
   <dl class="keys" id="keyList"></dl>
-  <div class="row"><button id="resume">Keep riding</button><button id="restart">Restart</button><button data-vol>Volume</button><button id="snd">Sound on</button><button id="mus">Music on</button><button id="nextSong">Next song</button><button data-songs>Add your songs</button><button id="clearSongs" hidden>Remove my songs</button><button id="gfx">Graphics: high</button><button data-ctl>Controls</button><button data-full>Full screen</button><button id="quit">Menu</button></div>
+  <div class="row"><button id="resume">Keep riding</button><button id="pReset">Reset rider</button><button data-book>Stunt list</button><button id="restart">Restart</button><button data-vol>Volume</button><button id="snd">Sound on</button><button id="mus">Music on</button><button id="nextSong">Next song</button><button data-songs>Add your songs</button><button id="clearSongs" hidden>Remove my songs</button><button id="gfx">Graphics: high</button><button data-ctl>Controls</button><button data-full>Full screen</button><button id="quit">Menu</button></div>
   <p id="songNote" style="margin:0;font-size:15px">Pick music files from your computer. They stay in this browser and play instead of the game's soundtrack.</p>
   <input type="file" id="songFiles" accept="audio/*,.mp3,.m4a,.flac,.ogg,.wav" multiple hidden>
 </div></section>
@@ -131,6 +132,13 @@ kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);colo
       <h3 style="margin-top:10px">Riding</h3><label class="opt"><input type="checkbox" id="cAuto">Automatic gas</label><label class="opt">Steering <input type="range" id="cSens" min=".6" max="1.25" step=".05"><span id="cSensV"></span></label></section>
   </div>
   <div class="row"><button id="ctlDone">Done</button></div>
+</div></section>
+<section class="sheet" id="book" hidden><div>
+  <h2>Stunt list</h2>
+  <p>In the air, hold the button and a direction. Hold longer for more points, then let go before you land. <span id="bookDir"></span></p>
+  <div id="bookList"></div>
+  <p>* You can land these without letting go, for half as much again. Join stunts, flips and spins in one jump to score more.</p>
+  <div class="row"><button id="bookDone">Done</button></div>
 </div></section>
 <section class="sheet" id="vol" hidden><div>
   <h2>Volume</h2>
@@ -162,6 +170,7 @@ kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);colo
 <script src="world.js"></script>
 <script src="photos.js"></script>
 <script src="look.js"></script>
+<script src="stunts.js"></script>
 <script src="rider.js"></script>
 <script src="gear.js"></script>
 <script src="machine3d.js"></script>
