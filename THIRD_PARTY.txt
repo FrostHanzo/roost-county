@@ -227,7 +227,15 @@ Assets dedicated to the public domain under CC0 1.0: https://github.com/makehuma
 Used only as the body under the rider's gear. The jersey, pants, gloves, boots, helmet, bikes, quad, buggy and truck are original to this game.
 
 Songs (songs/*.mp3)
-Words, melodies, arrangements and recordings were made for Roost County. The singers are not real people.
-Voices: Kokoro-82M by hexgrad, Apache License 2.0: https://huggingface.co/hexgrad/Kokoro-82M , retuned with the WORLD vocoder (modified BSD license). Neither is included in the game, only the recordings.
-Guitar and bass notes: FreePats FSBS electric guitar (direct) and YR electric bass, CC0 1.0: https://github.com/freepats
-Drum hits: Virtuosity Drums, CC0 1.0: https://github.com/sfzinstruments/virtuosity_drums
+Each song belongs to its band and is shared under the Creative Commons license beside it. They are not covered by this game's own copyright notice.
+All but Peyote are for non-commercial use only: don't sell them or put them behind ads. The recordings are complete and unedited, converted to MP3.
+The Rinn - Voices (2017 Version): https://creativecommons.org/licenses/by-nc-nd/3.0/  Source: https://www.jamendo.com/track/1530456
+Shearer - Stay with Me: https://creativecommons.org/licenses/by-nc-sa/2.0/de/  Source: https://shearer.bandcamp.com
+Dead Smiling Pirates - I: https://creativecommons.org/licenses/by-nc-nd/2.5/  Source: https://github.com/UltraStar-Deluxe/songs
+Shearer - Consequence of Dawn: https://creativecommons.org/licenses/by-nc-sa/2.0/de/  Source: https://shearer.bandcamp.com
+Avercage - Embers: https://creativecommons.org/licenses/by-nc-sa/3.0/  Source: https://www.jamendo.com/track/1465148
+Shearer - Can't Stop It: https://creativecommons.org/licenses/by-nc-sa/2.0/  Source: https://shearer.bandcamp.com
+Kinematic - Peyote: https://creativecommons.org/licenses/by-nd/3.0/  Source: https://www.jamendo.com/track/1442030
+Shearer - In My Hand: https://creativecommons.org/licenses/by-nc-sa/3.0/  Source: https://shearer.bandcamp.com
+Colour Out - Falling Star: https://creativecommons.org/licenses/by-nc-nd/3.0/  Source: https://www.jamendo.com/track/1344500
+The bands do not endorse this game.

@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#c9895b;color:var(--pl
 #view{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.pad :is(button,input,a):focus{outline:4px solid var(--hi);outline-offset:2px;box-shadow:0 0 0 8px #14232b;position:relative;z-index:1}#padHint{display:none}.pad #padHint{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;width:max-content;max-width:94vw;background:var(--ink);padding:7px 16px;border-radius:3px;font-size:15px;pointer-events:none}.pad:not(:has(#menu:not([hidden]),.sheet:not([hidden]))) #padHint{display:none}
 h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:italic;font-weight:800;line-height:.95;margin:0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -52,7 +53,7 @@ h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:ital
 .stat{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:10px;font-size:14px}.stat i{height:8px;background:#22353f;display:block}.stat i::before{content:"";display:block;height:100%;width:var(--v);background:var(--hi)}
 #stats{display:grid;gap:4px}
 .foot,#getIt{display:flex;flex-wrap:wrap;gap:6px}.foot button,#getIt button,#getIt a{flex:1 1 auto;min-height:40px;padding:4px 10px;background:#22353f;border-radius:3px;font-size:15px;color:inherit;text-decoration:none;display:grid;place-items:center}#getIt button{background:var(--teal)}#getIt p{flex-basis:100%;font-size:14px}#getIt p:empty{display:none}.side .by{font-size:14px}
-#vol{z-index:3;background:#14232bcc}#vols{display:grid;grid-template-columns:auto minmax(0,1fr) 48px;gap:14px 16px;align-items:center;font-size:17px}#vols input{width:100%;min-height:36px;accent-color:var(--hi)}#vols output{text-align:right;font-variant-numeric:tabular-nums}@media(max-width:520px){#vols{grid-template-columns:minmax(0,1fr) 48px;gap:2px 12px}#vols label{grid-column:1/-1}}#ctl{z-index:3}#about{z-index:3}#ctl>div{width:min(100%,860px)}#ctl h3{margin:0 0 8px;font:italic 800 24px/1 "Saira Extra Condensed",Impact,sans-serif}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}.cols section{display:grid;gap:8px;align-content:start}.binds{display:grid;gap:4px}.binds div{display:grid;grid-template-columns:1fr minmax(120px,auto);gap:10px;align-items:center;font-size:15px}.binds button{min-height:36px;padding:2px 10px;background:#22353f;border-radius:3px;font-size:15px}.binds em{font-style:normal;color:#b9c3c0;text-align:center}.opt{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}.opt input{width:20px;height:20px;accent-color:var(--hi)}.opt input[type=range]{width:auto;flex:1}#ctl p,#about p{margin:0;font-size:15px}#about ul{margin:0;padding-left:20px;font-size:15px}#about a{color:var(--hi)}
+#vol{z-index:3;background:#14232bcc}#vols{display:grid;grid-template-columns:auto minmax(0,1fr) 48px;gap:14px 16px;align-items:center;font-size:17px}#vols input{width:100%;min-height:36px;accent-color:var(--hi)}#vols output{text-align:right;font-variant-numeric:tabular-nums}@media(max-width:520px){#vols{grid-template-columns:minmax(0,1fr) 48px;gap:2px 12px}#vols label{grid-column:1/-1}}#ctl{z-index:3}#about{z-index:3}#ctl>div{width:min(100%,860px)}#ctl h3{margin:0 0 8px;font:italic 800 24px/1 "Saira Extra Condensed",Impact,sans-serif}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}.cols section{display:grid;gap:8px;align-content:start}.binds{display:grid;gap:4px}.binds div{display:grid;grid-template-columns:1fr minmax(120px,auto);gap:10px;align-items:center;font-size:15px}.binds button{min-height:36px;padding:2px 10px;background:#22353f;border-radius:3px;font-size:15px}.binds em{font-style:normal;color:#b9c3c0;text-align:center}.opt{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}.opt input{width:20px;height:20px;accent-color:var(--hi)}.opt input[type=range]{width:auto;flex:1}#ctl p,#about p{margin:0;font-size:15px}#about h3{margin:0;font:italic 800 24px/1 "Saira Extra Condensed",Impact,sans-serif}#about ul{margin:0;padding-left:20px;font-size:15px}#about a{color:var(--hi)}
 @media(max-width:700px){.cols{grid-template-columns:1fr}}
 @media(max-width:760px){.side{height:auto!important;display:grid!important}#events{height:290px;min-height:0}#menu{display:block}.side{clip-path:none;padding:18px;min-height:0}.side h1{font-size:46px}.pick{margin:0;width:100%;border-radius:0}}
 </style>
@@ -89,7 +90,7 @@ h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:ital
 #bars div{height:12px;background:#14232bcc;transform:skewX(-20deg);overflow:hidden}#bars i{display:block;height:100%;width:0;background:var(--hi)}#rev i{background:var(--clay)}
 #call{left:0;right:0;top:19%;text-align:center;font:italic 800 clamp(34px,6vw,64px)/1 "Saira Extra Condensed",Impact,sans-serif;text-shadow:0 3px 0 var(--ink),0 0 18px #14232baa}
 #call small{display:block;font-size:.5em;color:var(--hi);margin-top:6px}
-#arrow{left:50%;top:14px;margin-left:-32px}#song{left:18px;bottom:102px;font-size:20px;text-shadow:0 1px 4px var(--ink)}#lyric{left:18px;bottom:74px;max-width:min(36vw,400px);font:500 17px/1.25 system-ui,sans-serif;text-shadow:0 1px 3px var(--ink),0 0 8px var(--ink)}@media (pointer:coarse){#lyric{display:none}}
+#arrow{left:50%;top:14px;margin-left:-32px}#song{left:18px;bottom:76px;font-size:20px;text-shadow:0 1px 4px var(--ink)}
 #tip{left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);padding:8px 18px;font:16px/1.35 "Saira Semi Condensed",sans-serif;border-radius:3px;text-align:center;width:max-content;max-width:90vw}
 kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);color:var(--ink);padding:0 7px;border-radius:3px;white-space:nowrap}
 #pauseBtn{position:absolute;pointer-events:auto;left:18px;bottom:18px;min-height:44px;padding:0 16px;background:var(--ink);border-radius:3px;font:15px "Saira Semi Condensed",sans-serif}
@@ -107,17 +108,18 @@ kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);colo
   <div id="call" role="status"></div>
   <div id="tip" hidden></div>
   <div id="arrow" hidden><svg width="64" height="64" viewBox="-32 -32 64 64"><path d="M0-26 20 18 0 8-20 18Z" fill="#e6ff3f" stroke="#14232b" stroke-width="4" stroke-linejoin="round"/></svg></div>
-  <div id="song"></div><div id="lyric"></div>
+  <div id="song"></div>
   <div id="bars"><span>Preload</span><div id="pre"><i></i></div><span>Clutch</span><div id="rev"><i></i></div></div>
   <div id="br"><div id="mph">0</div><small>mph</small></div>
   <button id="pauseBtn">Pause</button>
 </section>
 <section id="touch" hidden></section>
+<div id="padHint" aria-hidden="true"></div>
 <section class="sheet" id="pause" hidden><div>
   <h2>Paused</h2>
   <dl class="keys" id="keyList"></dl>
-  <div class="row"><button id="resume">Keep riding</button><button id="restart">Restart</button><button data-vol>Volume</button><button id="snd">Sound on</button><button id="mus">Music on</button><button id="nextSong">Next song</button><button id="lyr">Lyrics on</button><button data-songs>Add your songs</button><button id="clearSongs" hidden>Remove my songs</button><button id="gfx">Graphics: high</button><button data-ctl>Controls</button><button data-full>Full screen</button><button id="quit">Menu</button></div>
-  <p id="songNote" style="margin:0;font-size:15px">Pick music files from your computer. They stay in this browser and play instead of the game's own songs.</p>
+  <div class="row"><button id="resume">Keep riding</button><button id="restart">Restart</button><button data-vol>Volume</button><button id="snd">Sound on</button><button id="mus">Music on</button><button id="nextSong">Next song</button><button data-songs>Add your songs</button><button id="clearSongs" hidden>Remove my songs</button><button id="gfx">Graphics: high</button><button data-ctl>Controls</button><button data-full>Full screen</button><button id="quit">Menu</button></div>
+  <p id="songNote" style="margin:0;font-size:15px">Pick music files from your computer. They stay in this browser and play instead of the game's soundtrack.</p>
   <input type="file" id="songFiles" accept="audio/*,.mp3,.m4a,.flac,.ogg,.wav" multiple hidden>
 </div></section>
 <section class="sheet" id="ctl" hidden><div>
@@ -138,10 +140,13 @@ kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);colo
 <section class="sheet" id="about" hidden><div>
   <h2>Roost County</h2>
   <p><b>Created by Matthew Dornick.</b> © 2026 Matthew Dornick. All rights reserved.</p>
-  <p>An original game. Its tracks, riders, machines, sponsors and songs are made up.</p>
+  <p>An original game. Its tracks, riders, machines and sponsors are made up.</p>
   <p>You may play it free, install it, and share a link to it. Please don't sell it, copy its code or art into something else, or remove the credits without written permission.</p>
   <p>Your progress, controls and any songs you add stay in this browser. The game collects nothing about you.</p>
-  <ul><li>3D drawing by three.js, © 2010-2023 three.js authors, MIT License</li><li>Saira typefaces by Omnibus-Type, SIL Open Font License 1.1</li><li>Ground, rock, plant and sky photographs and scans from Poly Haven (polyhaven.com), public domain (CC0)</li><li>Body shape under the rider's gear from MakeHuman (makehumancommunity.org), public domain (CC0)</li><li>Songs: words, tunes and recordings made for this game. The singers are computer voices from Kokoro-82M by hexgrad, Apache License 2.0. Guitar, bass and drum notes from the FreePats and sfzinstruments projects, public domain (CC0)</li></ul>
+  <ul><li>3D drawing by three.js, © 2010-2023 three.js authors, MIT License</li><li>Saira typefaces by Omnibus-Type, SIL Open Font License 1.1</li><li>Ground, rock, plant and sky photographs and scans from Poly Haven (polyhaven.com), public domain (CC0)</li><li>Body shape under the rider's gear from MakeHuman (makehumancommunity.org), public domain (CC0)</li></ul>
+  <h3>Music</h3>
+  <p>These bands own their songs and let anyone share them free, as long as nobody sells them. They have nothing to do with this game and don't endorse it.</p>
+  <ul><li>The Rinn, "Voices (2017 Version)", <a href="https://creativecommons.org/licenses/by-nc-nd/3.0/" target="_blank" rel="noopener">CC BY-NC-ND 3.0</a>, <a href="https://www.jamendo.com/track/1530456" target="_blank" rel="noopener">source</a></li><li>Shearer, "Stay with Me", <a href="https://creativecommons.org/licenses/by-nc-sa/2.0/de/" target="_blank" rel="noopener">CC BY-NC-SA 2.0</a>, <a href="https://shearer.bandcamp.com" target="_blank" rel="noopener">source</a></li><li>Dead Smiling Pirates, "I", <a href="https://creativecommons.org/licenses/by-nc-nd/2.5/" target="_blank" rel="noopener">CC BY-NC-ND 2.5</a>, <a href="https://github.com/UltraStar-Deluxe/songs" target="_blank" rel="noopener">source</a></li><li>Shearer, "Consequence of Dawn", <a href="https://creativecommons.org/licenses/by-nc-sa/2.0/de/" target="_blank" rel="noopener">CC BY-NC-SA 2.0</a>, <a href="https://shearer.bandcamp.com" target="_blank" rel="noopener">source</a></li><li>Avercage, "Embers", <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>, <a href="https://www.jamendo.com/track/1465148" target="_blank" rel="noopener">source</a></li><li>Shearer, "Can't Stop It", <a href="https://creativecommons.org/licenses/by-nc-sa/2.0/" target="_blank" rel="noopener">CC BY-NC-SA 2.0</a>, <a href="https://shearer.bandcamp.com" target="_blank" rel="noopener">source</a></li><li>Kinematic, "Peyote", <a href="https://creativecommons.org/licenses/by-nd/3.0/" target="_blank" rel="noopener">CC BY-ND 3.0</a>, <a href="https://www.jamendo.com/track/1442030" target="_blank" rel="noopener">source</a></li><li>Shearer, "In My Hand", <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noopener">CC BY-NC-SA 3.0</a>, <a href="https://shearer.bandcamp.com" target="_blank" rel="noopener">source</a></li><li>Colour Out, "Falling Star", <a href="https://creativecommons.org/licenses/by-nc-nd/3.0/" target="_blank" rel="noopener">CC BY-NC-ND 3.0</a>, <a href="https://www.jamendo.com/track/1344500" target="_blank" rel="noopener">source</a></li></ul>
   <div class="row"><button id="aboutDone">Close</button><button id="wipe">Erase my progress</button></div>
 </div></section>
 <section class="sheet" id="results" hidden><div><h2 id="rTitle"></h2><p id="rText" style="margin:0"></p><table id="rTable"></table><div class="row"><button id="again">Ride again</button><button id="toMenu">Menu</button></div></div></section>
@@ -162,6 +167,7 @@ kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);colo
 <script src="machine3d.js"></script>
 <script src="rider3d.js"></script>
 <script src="heavy.js"></script>
+<script src="engine.js"></script>
 <script src="music.js"></script>
 <script src="jukebox.js"></script>
 <script src="haul.js"></script>

@@ -23,7 +23,7 @@ const Controls = (() => {
     $('kList').innerHTML = ACTIONS.map(([a, l]) => `<div><span>${l}</span><button data-k="${a}">${C.wait === 'k' + a ? 'Press a key' : C.keys[a].map(C.name).map(esc).join(' or ') || 'Not set'}</button></div>`).join('');
     $('pList').innerHTML = Object.keys(C.pad).map(a => `<div><span>${ACTIONS.find(x => x[0] === a)[1]}</span><button data-p="${a}">${C.wait === 'p' + a ? 'Press a button' : PN[C.pad[a]] || 'Button ' + C.pad[a]}</button></div>`).join('') + '<div><span>Steer, lean and flip</span><em>Left stick</em></div><div><span>Tricks</span><em>Right stick, four ways</em></div>';
     for (const b of document.querySelectorAll('#ctl [data-k],#ctl [data-p]')) b.onclick = () => { C.wait = b.dataset.k ? 'k' + b.dataset.k : 'p' + b.dataset.p; draw(); };
-    const p = C.pads()[0]; $('pName').textContent = p ? 'Connected: ' + p.id.replace(/\(.*/, '').trim() : 'No gamepad found yet. Plug one in and press any button on it.';
+    const p = C.pads()[C.pick | 0]; $('pName').textContent = p ? 'Connected: ' + p.id.replace(/\(.*/, '').trim() : 'No gamepad found yet. Plug one in and press any button on it.';
     chips('tMode', ['Auto', 'Always on', 'Off'], { auto: 'Auto', on: 'Always on', off: 'Off' }[C.touch], v => C.touch = { Auto: 'auto', 'Always on': 'on', Off: 'off' }[v]);
     for (const [id, f] of [['cAuto', 'auto'], ['cSwap', 'swap'], ['cRum', 'rumble']]) { $(id).checked = C[f]; $(id).onchange = e => { C[f] = e.target.checked; keep(); }; } $('cSens').value = C.sens; $('cSensV').textContent = Math.round(C.sens * 100) + '%'; $('cSens').oninput = e => { C.sens = +e.target.value; $('cSensV').textContent = Math.round(C.sens * 100) + '%'; keep(); };
   }
