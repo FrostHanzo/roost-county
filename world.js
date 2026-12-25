@@ -66,9 +66,18 @@ function makeTrack(def) {
   return T;
 }
 
+/* ---------- open-country jump lines ---------- */
+const segLen = s => s.reduce((a, q) => a + q[0], 0);
+// jumps one after another, with room to land and set up again between them
+function jumpLine(x, z, yaw, list, space = 36, w = 11) { let u = 0; return list.map(s => { const m = [x + Math.sin(yaw) * u, z + Math.cos(yaw) * u, yaw, s, w]; u += segLen(s) + space; return m; }); }
+J.over = (h, g) => [[h * 3.6, h, 'k'], [2.5, .1, 'c'], [g, .1, 'l'], [2.5, h, 'c'], [h * 4.6, 0, 'c']]; // a gap with something parked in it
+// the parked things: [kind, x, z, how many, spacing], for jumps that run along x or along z
+const parked = (type, m, g) => { const h = m[3][0][1], t = Math.abs(Math.sin(m[2])) < .5, s = t ? Math.cos(m[2]) : Math.sin(m[2]), n = Math.floor((g - 1) / 3.2), c = (h * 3.6 + 2.5 + g / 2) * s - (n - 1) * 1.6; return [type + (t ? 'x' : ''), m[0] + (t ? 0 : c), m[1] + (t ? c : 0), n, 3.2]; };
+
 /* ---------- venues ---------- */
 const ARENA = { W: 236, D: 124, cell: .62, arena: true, floor: [112, 52] };
 const legs = P => P.flatMap(([x, z], i) => { const [a, b] = P[(i + 1) % P.length], l = Math.hypot(a - x, b - z), at = t => [lerp(x, a, t), lerp(z, b, t)]; return l < 170 ? [] : l < 270 ? [[...at(.36), i % 2 ? J.double(4, 9) : J.table(4.6, 16)]] : [[...at(.26), J.table(5, 18)], [...at(.58), i % 2 ? J.rollers(4, 1.8) : J.double(4.2, 11)]]; });
+const WAY3 = [[-360, -300], [-120, -380], [60, -220], [300, -340], [400, -100], [220, 40], [380, 280], [140, 400], [-20, 220], [-260, 380], [-400, 140], [-220, -60]], WAY4 = [[-380, -160], [-260, -380], [20, -300], [180, -400], [390, -260], [280, -40], [400, 160], [240, 380], [0, 280], [-140, 400], [-380, 300], [-260, 60]];
 const WAY1 = [[-300, -250], [-60, -330], [180, -300], [330, -120], [240, 60], [340, 260], [120, 330], [-20, 180], [-220, 310], [-360, 120], [-210, -40]], WAY2 = [[-320, -100], [-180, -330], [80, -260], [300, -340], [380, -60], [200, 60], [330, 300], [200, 425], [-200, 425], [-330, 220]];
 // stunt arenas: wood ramps, things to clear, curved walls
 const HP = Math.PI / 2, gap = (l, h, g) => [[l, h, 'k'], [1, 0, 'c'], [g, 0, 'l'], [1, h, 'c'], [l, 0, 'd']], table = (l, h, f) => [[l, h, 'k'], [f, h, 'l'], [l, 0, 'd']];
@@ -155,7 +164,40 @@ const VENUES = {
     B.balls([-140, 18], [140, 20], [0, 56], [-10, -58], [158, 122]); B.barrels(-120, 56, 8); B.barrels(120, -58, 8); B.barrels(-206, 0, 6); B.tires([-68, 17], [80, -17], [130, 60], [-116, -60]); }) },
 };
 
-VENUES.free.big = true; for (const [a, b] of [['way', 'free'], ['way2', 'free2']]) for (const k in VENUES[b]) if (!['name', 'mounds', 'spawn', 'lake'].includes(k)) VENUES[a][k] ??= VENUES[b][k];
+/* ---------- more open country ---------- */
+const PI = Math.PI;
+Object.assign(VENUES, {
+  mx5: { W: 520, D: 420, cell: 1, name: 'Saltgrass Shore', laps: 2, trees: 90, pine: .15, lush: -.12, far: '#a89a72', dust: [.82, .74, .58], lake: [20, -12, 30, 4], pal: { a: '#cdb88a', b: '#a6a368', dry: '#c4b47e', t: '#b79a68', hi: '#dcc99a', rock: '#9c8f78' }, track: { width: 6.8, radius: 22, start: 40,
+    points: [[-200, -150], [-40, -150, 30], [40, -100, 30], [130, -155, 30], [205, -120, 30], [205, 0, 26], [130, 40, 26], [200, 90, 24], [190, 160, 30], [60, 160, 30], [30, 95, 24], [-50, 150, 26], [-205, 150, 30], [-205, 60, 24], [-110, 50, 24], [-110, -50, 24], [-205, -60, 24]],
+    features: [[-112, -150, J.table(3, 14)], [72, -120, J.double(2.4, 8)], [205, -88, J.whoops(9, .7, 2.9)], [150, 160, J.table(3.4, 16)], [-76, 150, J.triple(2.8)], [-130, 150, J.table(2.8, 10)], [-205, 118, J.rollers(3, 1.2)], [-178, 57, J.double(2.2, 6)], [-110, 22, J.whoops(7, .65, 2.9)], [-138, -53, J.table(2.4, 8)]] },
+    base: (x, z) => fbm(x / 100 + 14, z / 100 - 7, 3) * 13 + Math.abs(Math.sin(x / 34 + noise(x / 70, z / 70) * 2)) * 3 + 5 },
+  mx6: { W: 520, D: 420, cell: 1, name: 'Harvest Hill', laps: 2, trees: 210, pine: .12, lush: .5, far: '#7f8a4c', pal: { a: '#8b7440', b: '#6f8a3c', dry: '#b39d4e', t: '#5d3f28', hi: '#8a6844', rock: '#8a8270' }, track: { width: 7, radius: 24, start: 14,
+    points: [[-205, 150, 30], [-60, 165, 60], [90, 120, 50], [205, 155, 30], [205, 40, 30], [120, 10, 26], [120, -60, 26], [205, -90, 26], [200, -165, 26], [60, -150, 40], [0, -60, 40], [-10, 50, 30], [-90, 20, 26], [-70, -80, 30], [-90, -165, 30], [-205, -155, 30], [-205, -20, 34], [-150, 60, 30]],
+    features: [[-118, 159, J.table(3.2, 16)], [0, 147, J.double(2.6, 9)], [205, 122, J.table(3, 14)], [172, -162, J.triple(3)], [122, -157, J.table(3, 12)], [42, -123, J.rollers(3)], [-2, -36, J.table(3.6, 18)], [-84, -8, J.whoops(8, .7, 2.7)], [-118, -162, J.double(2.4, 8)], [-205, -118, J.table(4, 20)]] },
+    base: (x, z) => fbm(x / 135 - 17, z / 135 + 11, 2) * 30 + 11 },
+  mx7: { W: 520, D: 420, cell: 1, name: 'Ember Gulch', laps: 2, dusk: 1, cliff: 1, trees: 60, pine: .1, lush: -.4, far: '#7a4a3a', dust: [.62, .42, .32], pal: { a: '#9a5b3e', b: '#8b7350', dry: '#a58a5e', t: '#7a3d2a', hi: '#a8654a', rock: '#8a4530' }, track: { width: 6.6, radius: 26, start: 30,
+    points: [[200, -150], [20, -165, 40], [-60, -110, 30], [-150, -160, 30], [-205, -110, 30], [-205, 30, 24], [-130, 30, 22], [-130, -50, 22], [-50, -40, 24], [-50, 60, 24], [-130, 95, 24], [-205, 110, 24], [-190, 165, 26], [-20, 165, 34], [40, 100, 30], [110, 165, 30], [205, 150, 26], [205, 60, 24], [110, 40, 24], [30, 10, 24], [60, -80, 26], [130, -60, 24], [205, -40, 26]],
+    features: [[112, -157, J.table(3.2, 14)], [-205, -78, J.triple(3)], [-205, -28, J.rollers(3)], [-50, -12, J.double(2.4, 8)], [-150, 165, J.table(3.4, 16)], [-78, 165, J.rollers(3, 1.1)], [205, 118, J.table(2.4, 7)], [42, -26, J.rollers(3)], [204, -64, J.table(2.6, 8)]] },
+    base: (x, z) => { const n = fbm(x / 95 - 31, z / 95 + 14, 3), b = noise(x / 70 - 4, z / 70 + 8); return n * 17 + smooth(.18, .36, b) * 9 + smooth(.4, .55, b) * 9 + 5; } },
+  free3: { W: 1000, D: 1000, cell: 2, name: 'Sidewinder Dunes', big: true, sky: 'warm', trees: 26, pine: 0, lush: -.6, far: '#b98a55', dust: [.86, .72, .5], lake: [-190, 150, 34, 4], spawn: [0, 0, 0], pal: { a: '#d6ad6c', b: '#c39a5c', dry: '#d2b070', t: '#b98a50', hi: '#e6c488', rock: '#a8764c' },
+    base: (x, z) => { const r = Math.hypot(x, z), out = smooth(70, 170, r), k = x / 40 + z / 150 + noise(x / 120, z / 120) * 2.6; return (Math.pow(1 - Math.abs(Math.sin(k)), .85) * 15 + fbm(x / 150 + 6, z / 150 - 12, 3) * 20) * out + 5; }, // long dunes with an edge along the top
+    mounds: [...jumpLine(0, 34, 0, [J.table(6, 22), J.table(8, 30), J.stepup(7)], 44, 12), ...jumpLine(-30, -20, PI + .5, [J.double(6, 18), J.table(9, 34)], 50, 12), ...jumpLine(40, 0, HP, [J.table(7, 26), J.double(7, 22), J.table(10, 38)], 50, 12), ...jumpLine(-45, 10, -HP, [J.stepup(6), J.table(9, 34)], 50, 12), ...jumpLine(150, -190, 2.4, [J.table(9, 34), J.table(10, 38)], 60, 13), ...jumpLine(-260, -220, -.4, [J.table(8, 30), J.double(7, 22)], 60, 13), ...jumpLine(210, 210, .8, [J.table(10, 38), J.stepup(8)], 60, 13), [-330, 60, 2.8, J.table(10, 38), 14], [-120, 330, -1.2, J.table(10, 36), 14], [60, -370, 1.6, J.double(8, 26), 13], [390, -60, .1, J.table(10, 36), 14]] },
+  free4: { W: 1000, D: 1000, cell: 2, name: 'Frostjaw Basin', big: true, snow: true, trees: 260, pine: 1, lush: -3, far: '#d5dde4', dust: [.9, .93, .97], lake: [255, 60, 38, 4], spawn: [0, 0, 0], pal: { a: '#e9eef3', b: '#d5dee6', dry: '#e9eef3', t: '#a8a29c', hi: '#cfd3d6', rock: '#7b7d82' },
+    base: (x, z) => { const c = Math.abs(x - Math.sin(z / 115) * 85), far = smooth(60, 200, c); return 21 * smooth(24, 66, c) + far * (fbm(x / 125 + 40, z / 125 - 6, 3) * 27 + smooth(.2, .36, noise(x / 95 + 2, z / 95 - 7)) * 12) + 4; }, // a snowed-in canyon with sides you can ride, winding right across the map
+    mounds: [[0, 34, .55, J.table(5, 18), 9], [80, 150, .2, J.double(5, 14), 9], [72, 250, -.45, J.table(6, 22), 9], [0, -36, PI + .55, J.table(5, 18), 9], [-80, -150, PI + .2, J.table(6, 22), 9], [-66, -262, PI - .5, J.double(5, 15), 9], ...jumpLine(190, -330, .1, [J.table(9, 34), J.double(7, 22), J.table(9, 32)], 50, 13), ...jumpLine(-220, 330, PI, [J.table(9, 34), J.stepup(7), J.table(10, 38)], 50, 13), ...jumpLine(330, 330, -2.3, [J.table(9, 34)], 50, 13), ...jumpLine(-370, -60, 2.9, [J.table(10, 38), J.table(8, 30)], 50, 13), [180, 330, 1.3, J.table(9, 34), 13], [-180, -360, -1.4, J.table(9, 34), 13], [390, -120, .3, J.table(10, 36), 14], [-400, 250, -2.6, J.stepup(8), 13]] },
+});
+{ // a farm turned freestyle park: long lines of dirt jumps with things parked in the gaps
+  const T = (h, f) => J.table(h, f), big = [], props = [], line = (x, z, yaw, w, sp, ...l) => { const m = jumpLine(x, z, yaw, l.map(o => Array.isArray(o) ? o : J.over(o.h, o.g)), sp, w); l.forEach((o, i) => { if (o.t) props.push(parked(o.t, m[i], o.g)); }); big.push(...m); }, O = (t, h, g) => ({ t, h, g });
+  line(-215, 0, HP, 9, 30, T(4, 14), O('bus', 5, 20), T(6, 22), O('box', 5.4, 23)); line(215, 46, -HP, 9, 30, T(4.4, 14), O('log', 5, 20), T(5, 18), O('bus', 5.4, 23)); line(-215, -46, HP, 9, 28, J.rollers(3, 1.5), T(4.6, 16), O('log', 4.6, 17), T(5.4, 20), J.rollers(3, 1.5)); line(215, 92, -HP, 9, 30, O('box', 4.6, 17), T(6.4, 24), O('bus', 5.8, 26)); line(-215, -92, HP, 9, 30, O('bus', 4.6, 17), J.stepup(5), T(6.8, 26));
+  line(-262, -150, 0, 9, 32, T(4.6, 16), O('box', 5, 20), T(6, 22)); line(262, 150, PI, 9, 32, T(4.6, 16), O('log', 5, 20), T(6, 22)); line(-190, 160, HP, 11, 46, T(8, 30), O('bus', 7, 29)); line(190, -160, -HP, 11, 46, T(8, 30), O('box', 7, 29)); big.push([-60, 262, 1.2, T(10, 38), 13], [70, -268, -1.9, T(10, 38), 13], [330, 60, .1, T(9, 34), 13], [-330, -20, PI, T(9, 34), 13]);
+  const bowls = [[-150, 215, 30], [150, 215, 30], [-150, -215, 30], [150, -215, 30], [0, -215, 26]];
+  VENUES.free5 = { W: 800, D: 800, cell: 1.25, name: 'Buckthorn Farm', big: true, trees: 230, pine: .15, lush: .42, far: '#74834a', spawn: [-262, 0, HP], clear: 285, pal: { a: '#86703f', b: '#668238', dry: '#a8964c', t: '#6b472e', hi: '#8f6b48', rock: '#857d6c' }, mounds: big, props,
+    toys: { balls: [[-60, 24], [80, 24], [-20, -70], [120, 70], [0, 200]], barrels: [[-120, 24, 8], [150, -24, 8], [40, -120, 8], [-40, 125, 8]], tires: [[-232, 24], [232, 22], [-232, -70], [232, 70], [-30, -190], [40, 190]] },
+    base: (x, z) => { const r = Math.max(Math.abs(x) * .92, Math.abs(z)), out = smooth(265, 370, r); let h = 5 + fbm(x / 45 + 8, z / 45, 2) * .8 + out * (fbm(x / 90 - 22, z / 90 + 3, 3) * 26 + 9); for (const [a, b, R] of bowls) h -= 5.5 * smooth(R, R * .35, Math.hypot(x - a, z - b)); return h; } };
+}
+for (const [id, name, terrain, P] of [['way3', 'Dune Dash', 'free3', WAY3], ['way4', 'Frostjaw Traverse', 'free4', WAY4]]) VENUES[id] = { W: 1000, D: 1000, cell: 2, name, laps: 1, big: true, gates: 14, track: { open: true, width: 9, radius: 45, start: 30, points: P, features: legs(P) }, base: null };
+
+VENUES.free.big = true; for (const [a, b] of [['way', 'free'], ['way2', 'free2'], ['way3', 'free3'], ['way4', 'free4']]) for (const k in VENUES[b]) if (!['name', 'mounds', 'spawn', 'lake'].includes(k)) VENUES[a][k] ??= VENUES[b][k];
 
 /* ---------- height grid ---------- */
 function buildGrid(id) {
