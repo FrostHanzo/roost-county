@@ -1,0 +1,86 @@
+{
+  "name": "roost-county",
+  "productName": "Roost County",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Roost County for Windows",
+  "author": "Matthew Dornick",
+  "homepage": "https://github.com/FrostHanzo/roost-county",
+  "main": "main.js",
+  "game": {
+    "id": "roost-county",
+    "appId": "io.github.frosthanzo.roostcounty",
+    "title": "Roost County",
+    "color": "#14232b",
+    "from": ".."
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.frosthanzo.roostcounty",
+    "productName": "Roost County",
+    "copyright": "© 2026 Matthew Dornick",
+    "files": [
+      "main.js",
+      "icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "..",
+        "to": "game",
+        "filter": [
+          "index.html",
+          "*.js",
+          "*.css",
+          "lib/**",
+          "songs/**",
+          "icons/**",
+          "*.txt",
+          "!sw*.js",
+          "!build.py"
+        ]
+      }
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "artifactName": "Roost-County-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Roost County",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "FrostHanzo",
+      "repo": "roost-county",
+      "releaseType": "release"
+    }
+  }
+}
