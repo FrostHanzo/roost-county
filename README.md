@@ -11,8 +11,11 @@ This repository is public so the game can be hosted; that does not grant a licen
 After changing any file, run `python3 build.py` so installed copies pick up the update, then commit and push.
 
 ## Places to ride
-2 stadium tracks, 7 outdoor tracks, 4 gate-to-gate races, 6 open freestyle maps and 5 stunt arenas.
-Hold B (X / Square on a controller) to look back.
+4 stadium tracks, 7 outdoor nationals, 2 short tracks, 2 supermoto tracks (half pavement), 3 hill climbs, 4 gate-to-gate races, 6 open freestyle maps and 5 stunt arenas.
+Open class mixes every kind of machine in one race. Hold B (X / Square on a controller) to look back.
+
+## Season, Career, Store
+Five championship seasons with points after every round, a 12-round career, and a store for machines and kits. Tricks and race finishes in any event earn store points.
 
 ## Windows app
 Every push that changes the game makes GitHub build `Roost-County-Setup.exe` (see `desktop/` and `.github/workflows/windows-app.yml`) and put it in Releases. Installed copies update themselves.

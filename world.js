@@ -62,6 +62,8 @@ function makeTrack(def) {
   const T = { x, z, yaw, curv, N, w: def.width, open: def.open, feats: [] };
   T.near = (px, pz) => { let b = 0, bd = 1e9; for (let i = 0; i < N; i++) { const d = (x[i] - px) ** 2 + (z[i] - pz) ** 2; if (d < bd) { bd = d; b = i; } } return b; };
   for (const [px, pz, segs] of def.features) { const l = segs.reduce((a, s) => a + s[0], 0); T.feats.push({ s: T.near(px, pz), len: l, segs }); }
+  T.fin = def.fin || 0; // a climb ends part way round; everything else is a lap
+  if (def.dirt) { const p = new Float32Array(N).fill(1); for (const [px, pz, l] of def.dirt) { const a = T.near(px, pz); for (let i = 0; i < l; i++) p[(a + i) % N] = 0; } T.pave = p.map((_, i) => { let s = 0; for (let j = -3; j <= 3; j++) s += p[(i + j + N) % N]; return s / 7; }); } // paved, apart from the dirt
   T.feat = s => { let h = 0; for (const f of T.feats) { let u = s - f.s; if (u < -N / 2) u += N; if (u > 0 && u < f.len) h += prof(f.segs, u); } return h; };
   return T;
 }
@@ -195,6 +197,25 @@ Object.assign(VENUES, {
     toys: { balls: [[-60, 24], [80, 24], [-20, -70], [120, 70], [0, 200]], barrels: [[-120, 24, 8], [150, -24, 8], [40, -120, 8], [-40, 125, 8]], tires: [[-232, 24], [232, 22], [-232, -70], [232, 70], [-30, -190], [40, 190]] },
     base: (x, z) => { const r = Math.max(Math.abs(x) * .92, Math.abs(z)), out = smooth(265, 370, r); let h = 5 + fbm(x / 45 + 8, z / 45, 2) * .8 + out * (fbm(x / 90 - 22, z / 90 + 3, 3) * 26 + 9); for (const [a, b, R] of bowls) h -= 5.5 * smooth(R, R * .35, Math.hypot(x - a, z - b)); return h; } };
 }
+/* ---------- short track, supermoto, hill climb, two more stadiums ---------- */
+// a hill straight ahead of the gate: how high it is at z, from the foot to the top
+const climbUp = (z, a, b, h) => h * lerp(clamp((z - a) / (b - a), 0, 1), smooth(a, b, z), .6), HILL = { W: 460, D: 620, cell: 1.1, laps: 1, climb: true };
+Object.assign(VENUES, {
+  sx3: { ...ARENA, name: 'Granite Garden', night: true, laps: 3, tint: ['#22303a', '#2f4a5c', '#3a5d73'], pal: { a: '#6a5a4c', b: '#776556', t: '#6d5847', hi: '#968069' }, track: { width: 5.6, radius: 11, start: 28,
+    points: [[-92, 33], [18, 33], [18, 2], [55, 2], [55, 33], [92, 33], [92, -33], [-28, -33], [-28, 0], [-60, 0], [-60, -33], [-92, -33]],
+    features: [[-38, 33, J.table(2.2, 8)], [-8, 33, J.rollers(1, 1.3)], [92, 16, J.double(2.1, 6)], [74, -33, J.whoops(9, .68)], [26, -33, J.triple(2.5)], [-92, -17, J.table(2.2, 8)]] }, base: () => 0 },
+  sx4: { ...ARENA, name: 'Lakefront Coliseum', night: true, laps: 3, tint: ['#2b3a26', '#4c6a34', '#7a8a3c'], pal: { a: '#74583c', b: '#816446', t: '#785a3c', hi: '#a37f58' }, track: { width: 5.6, radius: 11, start: 28,
+    points: [[-92, 33], [92, 33], [92, 2], [46, 2], [46, -33], [-14, -33], [-14, 2], [-52, 2], [-52, -33], [-92, -33]],
+    features: [[-38, 33, J.triple(2.6)], [6, 33, J.whoops(9)], [53, 33, J.table(2, 6)], [77, 2, J.rollers(2, 1.1)], [32, -33, J.double(2.2, 7)], [-28, 2, J.rollers(1, 1.3)], [-92, -17, J.table(2.4, 9)]] }, base: () => 0 },
+  st: { W: 380, D: 280, cell: .9, name: 'Clover Half-Mile', laps: 4, trees: 150, pine: .1, lush: .4, far: '#7c8a50', pal: { a: '#8a7244', b: '#6f8a40', dry: '#a99a52', t: '#6b4a30', hi: '#9a7452', rock: '#8a8270' }, track: { width: 8.5, radius: 45, start: 10, points: [[-100, -46, 46], [100, -46, 46], [100, 46, 46], [-100, 46, 46]], features: [[14, -46, J.table(1.8, 9)], [26, 46, J.rollers(3, 1)]] }, base: (x, z) => fbm(x / 120 + 50, z / 120, 2) * 5 + 4 },
+  st2: { W: 420, D: 320, cell: 1, name: 'Millrace TT', laps: 4, sky: 'warm', trees: 120, pine: .2, lush: -.05, far: '#94864f', pal: { a: '#9a7a50', b: '#8f8c50', dry: '#b09a5a', t: '#7a5236', hi: '#a87e58', rock: '#8f7f66' }, track: { width: 8, radius: 30, start: 14, points: [[-130, -80, 34], [130, -80, 34], [130, 10, 30], [40, 10, 22], [40, 80, 30], [-130, 80, 34]], features: [[-34, -80, J.table(2.4, 12)], [30, -80, J.rollers(4, 1)], [-10, 80, J.double(2.2, 7)], [-130, 30, J.table(2, 8)]] }, base: (x, z) => fbm(x / 130 - 9, z / 130 + 4, 2) * 9 + 6 },
+  sm: { W: 460, D: 360, cell: 1, name: 'Depot Mile', laps: 3, trees: 60, pine: 0, lush: -.35, far: '#8f8872', pal: { a: '#8d8474', b: '#858558', dry: '#a59b72', t: '#7a6048', hi: '#a08262', rock: '#8a8478' }, track: { width: 7, radius: 24, start: 30, points: [[-170, -110, 28], [60, -110, 26], [60, -40, 17], [128, -40, 17], [128, -110, 22], [182, -110, 22], [182, 110, 32], [20, 110, 24], [20, 40, 18], [-60, 40, 18], [-60, 110, 24], [-170, 110, 32]], dirt: [[36, 110, 250]], features: [[-2, 40, J.table(2, 7)], [-88, 110, J.rollers(3, 1.1)]] },
+    props: [['box', -30, -64, 5, 3.2], ['box', -30, -20, 4, 3.2], ['boxx', 92, 30, 6, 3.2], ['boxx', 108, 30, 6, 3.2], ['bus', -128, -20, 5, 3.6], ['box', -128, 30, 5, 3.2], ['bus', 88, -86, 3, 3.6]], toys: { tires: [[-150, -60], [150, 60], [0, -40]], barrels: [[70, 60, 8], [-100, -60, 8]] }, base: (x, z) => fbm(x / 150 + 3, z / 150 + 70, 2) * 4 + 4 },
+  sm2: { W: 480, D: 360, cell: 1, name: 'Causeway', laps: 3, trees: 190, pine: .5, lush: .35, far: '#6f7f58', lake: [24, 12, 26, 4], pal: { a: '#83734f', b: '#5f7f42', dry: '#97964f', t: '#69482f', hi: '#947050', rock: '#807c70' }, track: { width: 7, radius: 28, start: 24, points: [[-180, -110, 30], [-40, -124, 46], [60, -78, 34], [168, -112, 30], [184, 0, 30], [112, 40, 26], [170, 112, 28], [30, 124, 32], [-34, 62, 28], [-104, 112, 28], [-184, 92, 32]], dirt: [[90, 118, 190]], features: [[8, 102, J.table(1.8, 6)], [-58, 80, J.rollers(3, 1)]] }, base: (x, z) => fbm(x / 130 + 60, z / 130 - 20, 2) * 9 + 7 },
+  hill: { ...HILL, name: 'Goat Ladder', trees: 170, pine: .2, lush: .15, far: '#7f7f52', pal: { a: '#8d7348', b: '#76863f', dry: '#a99550', t: '#6d4a2f', hi: '#97704a', rock: '#857a68' }, track: { width: 10, radius: 30, start: 60, fin: 345, points: [[0, -265, 30], [0, 235, 30], [150, 235, 30], [150, -265, 30]], features: [[0, -70, J.table(1.4, 6)], [0, 10, J.rollers(2, .9)], [0, 80, J.table(1.4, 6)]] }, base: (x, z) => 6 + climbUp(z, -140, 150, 168) + fbm(x / 60 + 5, z / 60, 3) * 9 },
+  hill2: { ...HILL, name: 'Slagheap', dusk: 1, cliff: 1, trees: 40, pine: 0, lush: -.6, far: '#5f5048', dust: [.42, .36, .33], pal: { a: '#8a7568', b: '#94805f', dry: '#9a8566', t: '#75604f', hi: '#a08672', rock: '#6a5d56' }, track: { width: 10, radius: 30, start: 60, fin: 352, points: [[0, -265, 30], [-34, -70, 90], [34, 80, 90], [0, 240, 30], [160, 240, 30], [160, -265, 30]], features: [[-26, -80, J.rollers(2, .9)], [0, 6, J.table(1.6, 5)], [28, 70, J.rollers(3, .9)]] }, base: (x, z) => 6 + climbUp(z, -140, 150, 182) + fbm(x / 45 - 5, z / 45, 3) * 10 },
+  hill3: { ...HILL, name: 'Icebox Face', snow: true, trees: 200, pine: 1, lush: -3, far: '#d5dde4', dust: [.9, .93, .97], pal: { a: '#e9eef3', b: '#d5dee6', dry: '#e9eef3', t: '#8f8378', hi: '#cfcac4', rock: '#7b7d82' }, track: { width: 10, radius: 30, start: 60, fin: 345, points: [[0, -265, 30], [0, 235, 30], [150, 235, 30], [150, -265, 30]], features: [[0, -84, J.rollers(2, .9)], [0, 74, J.table(1.5, 6)]] }, base: (x, z) => 6 + climbUp(z, -140, -50, 50) + climbUp(z, -25, 65, 64) + climbUp(z, 90, 155, 42) + fbm(x / 60 + 31, z / 60, 3) * 8 }, // three steep faces with a breather between them
+});
 for (const [id, name, terrain, P] of [['way3', 'Dune Dash', 'free3', WAY3], ['way4', 'Frostjaw Traverse', 'free4', WAY4]]) VENUES[id] = { W: 1000, D: 1000, cell: 2, name, laps: 1, big: true, gates: 14, track: { open: true, width: 9, radius: 45, start: 30, points: P, features: legs(P) }, base: null };
 
 VENUES.free.big = true; for (const [a, b] of [['way', 'free'], ['way2', 'free2'], ['way3', 'free3'], ['way4', 'free4']]) for (const k in VENUES[b]) if (!['name', 'mounds', 'spawn', 'lake'].includes(k)) VENUES[a][k] ??= VENUES[b][k];
@@ -222,12 +243,12 @@ function buildGrid(id) {
     }
     for (let id = 0; id < H.length; id++) if (near[id] < R * R) {
       const s = (S[id] + T.N) % T.N, q = Math.floor(s), f = s - q, l = L[id], al = Math.abs(l), q2 = (q + 1) % T.N;
-      const k = lerp(T.curv[q], T.curv[q2], f), on = smooth(w + 9, w + .5, al);
+      const k = lerp(T.curv[q], T.curv[q2], f), pv = T.pave ? T.pave[q] : 0, on = smooth(w + 9, w + .5, al);
       let y = lerp(b[q], b[q2], f) + T.feat(s) * smooth(w + 2.6, w - .4, al);
       const bend = smooth(.018, .05, Math.abs(k)), o = -Math.sign(k) * l; // outside of the corner
-      if (o > 0) y += bend * 2.3 * Math.pow(smooth(.5, w + 1, o), 1.5) * smooth(w + 6.5, w + 1.5, o);
-      y += Math.sin(l * 3.1 + noise(s / 14, 3) * 3) * .035 * on;
-      H[id] = lerp(H[id], y, on); M[id] = smooth(w + 1.6, w - .6, al);
+      if (o > 0) y += (1 - pv) * bend * 2.3 * Math.pow(smooth(.5, w + 1, o), 1.5) * smooth(w + 6.5, w + 1.5, o);
+      y += Math.sin(l * 3.1 + noise(s / 14, 3) * 3) * .035 * on * (1 - pv);
+      H[id] = lerp(H[id], y, on); M[id] = smooth(w + 1.6, w - .6, al) + pv * smooth(w + .5, w, al); // over 1 means pavement
     }
   }
   const K = V.yard ? new Float32Array(nx * nz) : null;

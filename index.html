@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Roost County</title>
-<meta name="claude:search" content="Roost County is a 3D off-road racing game in the browser. Ride dirt bikes, quads, buggies and big trucks through stadium supercross, outdoor nationals, waypoint races, open free ride and stunt-arena freestyle, with a career, remappable keys, gamepad and touch controls. Preload the suspension for bigger jumps, use the clutch out of corners, land tricks and flips, and tumble when it goes wrong. Desert, forest, snow and stadium maps, original rock music.">
+<meta name="claude:search" content="Roost County is a 3D off-road racing game in the browser. Ride dirt bikes, quads, buggies and big trucks through stadium supercross, outdoor nationals, short track, supermoto, hill climbs, waypoint races, open free ride and stunt-arena freestyle, with a career, remappable keys, gamepad and touch controls. Preload the suspension for bigger jumps, use the clutch out of corners, land tricks and flips, and tumble when it goes wrong. Desert, forest, snow and stadium maps, original rock music.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Matthew Dornick">
 <meta name="copyright" content="© 2026 Matthew Dornick. All rights reserved.">
@@ -40,11 +40,14 @@ h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:ital
 #events .mode{display:grid;text-align:left;padding:8px 14px;background:#22353f;border-radius:3px;transform:skewX(-6deg)}
 #events .mode>*{transform:skewX(6deg)}
 #events b{font:italic 800 22px/1.05 "Saira Extra Condensed",Impact,sans-serif}
-#events span{font-size:14px;color:#b9c3c0}
+#events span{font-size:14px;color:#b9c3c0;grid-column:1/-1}#events .mode{grid-template-columns:1fr auto;align-items:center;padding:11px 14px}#events .mode i{font-style:normal;font-size:14px;color:#b9c3c0}#events .mode[aria-pressed=true] i{color:#fff}#events>p{padding:2px 4px 6px}
+#sects{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid var(--clay)}#sects button{min-height:44px;background:none;font:italic 800 21px/1 "Saira Extra Condensed",Impact,sans-serif;color:#b9c3c0;padding:0}#sects button[aria-pressed=true]{background:var(--clay);color:#fff}.top{display:grid;gap:8px}
+.sw{float:right;width:26px;height:26px;margin:5px 0 0 6px;border-radius:2px}.goes{display:flex;gap:8px;margin-top:auto}.goes #go{flex:1}#quick{flex:0 0 auto;padding:0 14px;background:#22353f;border-radius:3px;font-size:15px}
+#stand{list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:15px}#stand li{display:flex;justify-content:space-between;padding:3px 8px}#stand .me{background:var(--clay);border-radius:2px}
 #events .mode[aria-pressed=true]{background:var(--clay)}#events .mode[aria-pressed=true] span{color:#fff}
 .maps{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:2px 0 6px}.maps button{text-align:left;min-height:44px;padding:5px 10px;background:#22353f;border-radius:3px;font-size:15px;line-height:1.25}.maps small{display:block;font-size:13px;color:#b9c3c0}.maps button[aria-pressed=true]{background:var(--plate);color:var(--ink);font-weight:600}.maps button[aria-pressed=true] small{color:#4a5a60;font-weight:400}
 #go{background:var(--hi);color:var(--ink);font:italic 800 32px/1 "Saira Extra Condensed",Impact,sans-serif;padding:13px;border-radius:3px;margin-top:auto}
-#go:disabled{background:#56666c;color:#d5dbd6;cursor:wait}
+#go:disabled{background:#56666c;color:#d5dbd6;cursor:default}
 .pick{align-self:end;justify-self:end;margin:20px;width:min(100% - 40px,430px);background:var(--ink);padding:16px 18px;border-radius:4px;display:grid;gap:12px}
 .row{display:flex;gap:6px;flex-wrap:wrap}
 .row button{flex:1 1 auto;min-height:44px;padding:4px 9px;font-size:15px;background:#22353f;border-radius:3px}
@@ -56,13 +59,14 @@ h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:ital
 #book{z-index:3;background:#14232bcc}#book>div{width:min(100%,900px)}#book p{margin:0;font-size:15px}#bookList{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px 22px}#bookList h3{margin:0 0 6px;font-size:18px}#bookList dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center;font-size:15px}#bookList dd{margin:0}#bookList small{color:#b9c3c0}#vol{z-index:3;background:#14232bcc}#vols{display:grid;grid-template-columns:auto minmax(0,1fr) 48px;gap:14px 16px;align-items:center;font-size:17px}#vols input{width:100%;min-height:36px;accent-color:var(--hi)}#vols output{text-align:right;font-variant-numeric:tabular-nums}@media(max-width:520px){#vols{grid-template-columns:minmax(0,1fr) 48px;gap:2px 12px}#vols label{grid-column:1/-1}}#ctl{z-index:3}#about{z-index:3}#ctl>div{width:min(100%,860px)}#ctl h3{margin:0 0 8px;font:italic 800 24px/1 "Saira Extra Condensed",Impact,sans-serif}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}.cols section{display:grid;gap:8px;align-content:start}.binds{display:grid;gap:4px}.binds div{display:grid;grid-template-columns:1fr minmax(120px,auto);gap:10px;align-items:center;font-size:15px}.binds button{min-height:36px;padding:2px 10px;background:#22353f;border-radius:3px;font-size:15px}.binds em{font-style:normal;color:#b9c3c0;text-align:center}.opt{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}.opt input{width:20px;height:20px;accent-color:var(--hi)}.opt input[type=range]{width:auto;flex:1}#ctl p,#about p{margin:0;font-size:15px}#about h3{margin:0;font:italic 800 24px/1 "Saira Extra Condensed",Impact,sans-serif}#about ul{margin:0;padding-left:20px;font-size:15px}#about a{color:var(--hi)}
 @media(max-width:700px){.cols{grid-template-columns:1fr}}
 @media(max-width:760px){.side{height:auto!important;display:grid!important}#events{height:290px;min-height:0}#menu{display:block}.side{clip-path:none;padding:18px;min-height:0}.side h1{font-size:46px}.pick{margin:0;width:100%;border-radius:0}}
+.foot{gap:4px}.foot button{padding:4px 5px;font-size:14px}.top{grid-template-columns:1fr}#sp{color:var(--hi)}.pick:not(:has(>:not([hidden]))){display:none}@media(min-width:761px) and (max-height:760px){.side{gap:10px;padding-top:16px;padding-bottom:12px}.side h1{font-size:42px}#sects button{min-height:40px}.goes button{padding:10px}}
 </style>
 <main id="menu">
   <div class="side">
     <h1>Roost County</h1>
-    <p>Bikes, quads, big dirt. Squat on the face, let go at the lip.</p>
+    <div class="top"><div id="sects" role="group" aria-label="Section"></div><p id="sp"></p></div>
     <div id="events" role="group" aria-label="Mode"></div>
-    <button id="go" disabled>Grading the dirt</button>
+    <div class="goes"><button id="go" disabled>Grading the dirt</button><button id="quick" hidden>Quick race</button></div>
     <div class="foot"><button data-ctl>Controls</button><button data-book>Stunts</button><button data-vol>Volume</button><button data-full>Full screen</button><button data-about>Credits</button></div>
     <div id="getIt" hidden><button id="install">Install free</button><a id="winApp" href="https://github.com/FrostHanzo/roost-county/releases/latest/download/Roost-County-Setup.exe" hidden>Windows app</a><a id="zip" href="download/roost-county.zip" download>Download zip</a><button id="update" hidden>Update ready, tap to load it</button><p id="appNote"></p></div>
     <p class="by">Created by Matthew Dornick. © 2026</p>
@@ -70,9 +74,10 @@ h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:ital
   <div class="pick">
     <div class="row" id="machines" role="group" aria-label="Machine"></div>
     <div id="stats"></div>
+    <ol id="stand" hidden aria-label="Season standings"></ol>
     <div id="shop" hidden></div>
-    <div class="row"><div class="row" id="kits" role="group" aria-label="Kit color"></div><button data-songs>Add your songs</button></div>
-    <div class="row" id="levels" role="group" aria-label="Rivals"></div>
+    <div class="row" id="dress"><div class="row" id="kits" role="group" aria-label="Kit color"></div><button data-songs>Add your songs</button></div>
+    <div class="row" id="opts" role="group" aria-label="Race options"></div>
   </div>
 </main>
 

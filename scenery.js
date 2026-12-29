@@ -44,7 +44,7 @@ function buildWorld(id) {
       p.set([x, H[q], z], k * 3); no.set([sx * il, il, sz * il], k * 3); uv.set([x / 3.4, z / 3.4], k * 2);
       let gr = night ? 0 : smooth(-.2, .25, fbm(x / 55, z / 55, 3) + noise(x / 9, z / 9) * .16 + (V.lush || 0)) * (V.big ? .85 : 1) * smooth(.75, .45, steep) * (1 - smooth(0, .35, M[q])); grass[q] = gr;
       col.copy(pal.a); if (night) col.lerp(pal.b, noise(x / 9, z / 9) * .5 + .5); else { tmp.copy(pal.b).lerp(pal.dry, noise(x / 26, z / 26) * .5 + .5); col.lerp(tmp, gr).lerp(pal.rock, smooth(.45, .85, steep)); }
-      if (M[q] > 0) col.lerp(tmp.copy(pal.t).lerp(pal.hi, clamp(.4 + noise(x / 7, z / 7) * .35, 0, 1)), M[q]);
+      if (M[q] > 0) col.lerp(tmp.copy(pal.t).lerp(pal.hi, clamp(.4 + noise(x / 7, z / 7) * .35, 0, 1)), Math.min(1, M[q]));
       const top = clamp((hh(gi, gj) * 4 - hh(gi - 3, gj) - hh(gi + 3, gj) - hh(gi, gj - 3) - hh(gi, gj + 3)) * .1, -.2, .26) * (M[q] > .3 ? 1 : .4), m = 1 + top; c.set([col.r * m, col.g * m, col.b * m], k * 3); at.set([T ? L[q] : x, T ? S[q] : z, M[q], G.K && G.K[q] ? -1 : gr], k * 4);
       if (i < w && j < d) { const a = k, b = k + 1, e = k + w + 1, f = e + 1; ix.push(a, e, b, b, e, f); }
     }
@@ -70,6 +70,7 @@ function buildWorld(id) {
     for (let x = -W; x < W - .1; x += W / 9) for (const h of [5.1, 7]) { for (const z of [-.25, .25]) rod([x, h, z], [x + W / 9, h, z], .045); rod([x, h, -.25], [x + W / 9, h, .25], .02); } const arch = new THREE.Mesh(merge(rods), steel); arch.castShadow = true; a.add(arch);
     const bt = banner('ROOST COUNTY', '#d9ee3a', '#14232b', 1024, 112), bm = std('#fff', { map: bt, emissive: '#fff', emissiveMap: bt, emissiveIntensity: night ? .35 : .05 }); for (const s of [0, Math.PI]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, 1.6), bm); b.rotation.y = s; b.position.set(0, 6.05, s ? -.32 : .32); a.add(b); } grp.add(a);
     const line = new THREE.Mesh(new THREE.PlaneGeometry(T.w * 2, 1.5), std('#fff', { map: canvasTex(512, 64, g => { for (let i = 0; i < 32; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#e6dfd0' : '#1b2226'; g.fillRect(i * 16, j * 16, 16, 16); } g.fillStyle = '#6e492fbb'; const q = rng(8); for (let i = 0; i < 500; i++) { g.beginPath(); g.arc(q() * 512, q() * 64, q() * 6, 0, 7); g.fill(); } }), polygonOffset: true, polygonOffsetFactor: -4 })); line.rotation.x = -Math.PI / 2; line.position.y = .07; line.receiveShadow = true; a.add(line);
+    if (T.fin) { const f = a.clone(); f.position.set(T.x[T.fin], G.at(T.x[T.fin], T.z[T.fin]), T.z[T.fin]); f.rotation.y = T.yaw[T.fin]; const tilt = f.children[f.children.length - 1]; tilt.visible = false; grp.add(f); } // the top of a climb
     G.gate = new THREE.Group(); const gs = T.N - 9; G.gate.position.set(T.x[gs], G.at(T.x[gs], T.z[gs]), T.z[gs]); G.gate.rotation.y = T.yaw[gs];
     for (let i = 0; i < 8; i++) { const h = new THREE.Group(), m = new THREE.Mesh(merge([cyl([-.55, .58, 0], [.55, .58, 0], .025), cyl([-.55, .3, 0], [.55, .3, 0], .018), ...[-.55, -.18, .18, .55].map(x => cyl([x, 0, 0], [x, .58, 0], .02))]), steel); m.castShadow = true; h.position.x = (i - 3.5) * 1.35; h.add(m); G.gate.add(h); } grp.add(G.gate);
   }

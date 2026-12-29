@@ -9,8 +9,10 @@ const ENGINES = {
   quad: { n: 2, fire: [0], idle: 1600, max: 9800, pipe: 1.42, back: .6, ring: .5, ringF: .36, edge: .9, dull: 2700, wet: .3, mech: .45, whine: .1, gears: 5, heft: .45 },
   buggy: { n: 2, fire: [0, .25, .5, .75], idle: 1100, max: 8600, pipe: 1.1, back: .58, ring: .4, ringF: .5, edge: .8, dull: 3000, wet: .24, mech: .3, whine: .16, gears: 4, heft: .5 },
   truck: { n: 2, fire: [0, .125, .25, .375, .5, .625, .75, .875], amp: [1, .82, 1.1, .74, .95, 1.12, .8, 1.04], idle: 800, max: 7000, pipe: 1.9, back: .64, ring: .35, ringF: .28, edge: 1.0, dull: 2300, wet: .3, mech: .2, whine: .3, gears: 3, heft: .8 },
+  cart: { n: 2, fire: [0], idle: 1500, max: 6400, pipe: .8, back: .6, ring: .5, ringF: .6, edge: .7, dull: 2600, wet: .3, mech: .6, whine: .14, gears: 1 },
+  tractor: { n: 2, fire: [0, .25, .5, .75], amp: [1, .85, 1.08, .8], idle: 620, max: 3900, pipe: 1.6, back: .62, ring: .5, ringF: .34, edge: 1.2, dull: 1900, wet: .2, mech: .75, whine: .2, gears: 3, heft: .8 },
 };
-const ENGINE_OF = k => ({ b50: 'two50', b65: 'two50', b85: 'two50', b125: 'two125', b250: 'four250', b450: 'four450', quad: 'quad', buggy: 'buggy', truck: 'truck' })[k] || 'four250';
+const ENGINE_OF = k => ({ b50: 'two50', b65: 'two50', b85: 'two50', b125: 'two125', b250: 'four250', b450: 'four450', quad: 'quad', buggy: 'buggy', truck: 'truck', cart: 'cart', tractor: 'tractor' })[k] || 'four250';
 function bakeEngine(E, rpm, load, SR) {
   let seed = (rpm | 0) * 7 + (load * 100 | 0) + 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, TAU = Math.PI * 2;
   const cyc = E.n * 60 / rpm, count = Math.max(6, Math.round(.95 / cyc)), N = Math.round(cyc * count * SR), T = N / SR, src = new Float32Array(N), breath = new Float32Array(N), tick = new Float32Array(N), C = E.fire.length, k = rpm / E.max;

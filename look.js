@@ -29,7 +29,7 @@ function groundMat(V) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aT;varying vec4 vT;varying vec3 vP;varying vec3 vWN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT=aT;vP=position;vWN=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vT;varying vec3 vP;varying vec3 vWN;uniform sampler2D tP;float rutH=0.,soft=0.,wet=0.;vec3 gN;\n' + GL_BUMP + GL_SOIL)
       .replace('#include <map_fragment>', `float vd=length(vViewPosition);vec3 WN=normalize(vWN);vec2 u=vP.xz/2.9,dx=dFdx(u),dy=dFdy(u);float m1=n3(vec3(vP.xz*.19,1.)),m2=n3(vec3(vP.xz*.043,5.)),m3=n3(vec3(vP.xz*.9,8.));
-        float gr=vT.w,trk=vT.z,steep=smoothstep(.5,.8,length(WN.xz)/max(WN.y,.05)+(m3-.5)*.3+(m1-.5)*.2)*(1.-smoothstep(.0,.3,trk));
+        float gr=vT.w,trk=min(vT.z,1.),pv=smoothstep(.25,.6,vT.z-1.),steep=smoothstep(.5,.8,length(WN.xz)/max(WN.y,.05)+(m3-.5)*.3+(m1-.5)*.2)*(1.-smoothstep(.0,.3,trk));
         Sl A=soilAt(tD,tDN,u,dx,dy,m1);float am=1.;
         if(gr>.02){Sl B=soilAt(tG,tGN,u*1.15,dx*1.15,dy*1.15,1.-m1);float k=smoothstep(.32,.68,gr+(B.n.z-A.n.z)*.35+(m3-.5)*.3);A.c=mix(A.c,B.c*mix(vec3(.86,.74,.6),vec3(.5,.52,.34),smoothstep(.35,.65,m2*.7+m3*.3)),k);A.n=mix(A.n,B.n,k);}
         if(trk>.02){Sl B=soilAt(tL,tLN,u*1.32,dx*1.32,dy*1.32,m1);float k=smoothstep(.25,.75,trk+(B.n.z-A.n.z)*.5);A.c=mix(A.c,B.c,k);A.n=mix(A.n,B.n*vec3(1.35,1.35,1.),k);}
@@ -40,7 +40,11 @@ function groundMat(V) {
         diffuseColor.rgb*=A.c;gN=bn;soft=smoothstep(150.,25.,vd);
         float dk=1.-smoothstep(-.7,-.35,vT.w);if(dk>0.){vec2 q=vT.xy/vec2(2.44,1.22);vec2 e=abs(fract(q)-.5);float seam=max(smoothstep(.489,.497,e.x),smoothstep(.478,.492,e.y)),pn=fract(sin(dot(floor(q),vec2(12.9,78.2)))*43758.);float scuff=smoothstep(.42,.8,n3(vec3(vT.xy*vec2(.35,1.1),9.))*.7+n3(vec3(vT.xy*3.,3.))*.3);vec3 wd=texture2D(tP,vT.yx*.42+floor(q)*.37).rgb*4.*vec3(.62,.43,.26)*(.8+pn*.35);wd=mix(wd,vec3(.15,.1,.07)*A.c,scuff*.6);diffuseColor.rgb=mix(diffuseColor.rgb,wd*(1.-seam*.75),dk);gN*=1.-dk*(1.-scuff*.6);}
         if(trk>.02){float L=vT.x,S=vT.y,a=L+.55*sin(S*.083)+.2*sin(S*.31),b=L-.8*sin(S*.047+2.),c=L+.4*sin(S*.12+4.);float g1=smoothstep(.55,1.,sin(a*4.1)*.5+.5)*smoothstep(.22,.5,m2+.1),g2=smoothstep(.78,1.,sin(b*5.3+1.)*.5+.5)*smoothstep(.4,.7,m1),g3=smoothstep(.9,1.,sin(c*7.1)*.5+.5)*.4*smoothstep(.6,.3,m1),f=smoothstep(45.,8.,vd),G=max(max(g1,g2),g3);float tr=(sin(S*26.+L*9.)*.5+.5)*G;
-          rutH=(-.075*g1-.045*g2-.025*g3+tr*.012)*trk*f;diffuseColor.rgb*=1.-trk*(.26*G*(.35+.65*f)-tr*.05*f);wet=max(wet,G*trk*.6);}`)
+          rutH=(-.075*g1-.045*g2-.025*g3+tr*.012)*trk*f;diffuseColor.rgb*=1.-trk*(.26*G*(.35+.65*f)-tr*.05*f);wet=max(wet,G*trk*.6);}
+        if(pv>0.){float L=vT.x,S=vT.y,gr1=n3(vec3(vP.xz*9.,2.)),gr2=n3(vec3(vP.xz*31.,4.)),f=smoothstep(60.,10.,vd);vec3 tar=vec3(.125,.13,.14)*(.72+.34*m1+.28*m2)*(1.+(gr1-.5)*.35*f+(gr2-.5)*.7*f);
+          float rub=smoothstep(.45,1.,sin(L*1.05+1.57+.5*sin(S*.05))*.5+.5);tar*=1.-.3*rub;float ck=smoothstep(.035,.0,abs(n3(vec3(vP.xz*.55,11.))-.5))*f*step(.52,m2);tar*=1.-.55*ck;
+          float dst=smoothstep(.5,.85,m3*.5+abs(L)*.09);tar=mix(tar,vec3(.24,.18,.12),dst*.45);float ln=smoothstep(.09,.05,abs(abs(L)-6.15))*(.55+.45*smoothstep(.3,.5,gr1));tar=mix(tar,vec3(.62,.6,.54),ln*.85);
+          diffuseColor.rgb=mix(diffuseColor.rgb,tar,pv);gN*=1.-pv*.85;gN+=vec3(gr2-.5,0.,gr1-.5)*.35*pv*f;rutH*=1.-pv;wet=mix(wet,.35+.3*rub,pv);}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness,.74,wet*.7);')
       .replace('#include <normal_fragment_maps>', 'vec3 wn=normalize(WN+gN*(.35+.75*soft));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);\nif(vT.z>.02&&rutH!=0.)normal=bumpN(-vViewPosition,normal,rutH);');
   };
