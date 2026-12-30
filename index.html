@@ -41,7 +41,7 @@ h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:ital
 #events .mode>*{transform:skewX(6deg)}
 #events b{font:italic 800 22px/1.05 "Saira Extra Condensed",Impact,sans-serif}
 #events span{font-size:14px;color:#b9c3c0;grid-column:1/-1}#events .mode{grid-template-columns:1fr auto;align-items:center;padding:11px 14px}#events .mode i{font-style:normal;font-size:14px;color:#b9c3c0}#events .mode[aria-pressed=true] i{color:#fff}#events>p{padding:2px 4px 6px}
-#sects{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid var(--clay)}#sects button{min-height:44px;background:none;font:italic 800 21px/1 "Saira Extra Condensed",Impact,sans-serif;color:#b9c3c0;padding:0}#sects button[aria-pressed=true]{background:var(--clay);color:#fff}.top{display:grid;gap:8px}
+#sects{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:3px solid var(--clay)}#sects button{min-height:38px;background:none;font:italic 800 21px/1 "Saira Extra Condensed",Impact,sans-serif;color:#b9c3c0;padding:0}#sects button[aria-pressed=true]{background:var(--clay);color:#fff}.top{display:grid;gap:8px}
 .sw{float:right;width:26px;height:26px;margin:5px 0 0 6px;border-radius:2px}.goes{display:flex;gap:8px;margin-top:auto}.goes #go{flex:1}#quick{flex:0 0 auto;padding:0 14px;background:#22353f;border-radius:3px;font-size:15px}
 #stand{list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:15px}#stand li{display:flex;justify-content:space-between;padding:3px 8px}#stand .me{background:var(--clay);border-radius:2px}
 #events .mode[aria-pressed=true]{background:var(--clay)}#events .mode[aria-pressed=true] span{color:#fff}
@@ -59,7 +59,7 @@ h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:ital
 #book{z-index:3;background:#14232bcc}#book>div{width:min(100%,900px)}#book p{margin:0;font-size:15px}#bookList{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px 22px}#bookList h3{margin:0 0 6px;font-size:18px}#bookList dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:5px 10px;align-items:center;font-size:15px}#bookList dd{margin:0}#bookList small{color:#b9c3c0}#vol{z-index:3;background:#14232bcc}#vols{display:grid;grid-template-columns:auto minmax(0,1fr) 48px;gap:14px 16px;align-items:center;font-size:17px}#vols input{width:100%;min-height:36px;accent-color:var(--hi)}#vols output{text-align:right;font-variant-numeric:tabular-nums}@media(max-width:520px){#vols{grid-template-columns:minmax(0,1fr) 48px;gap:2px 12px}#vols label{grid-column:1/-1}}#ctl{z-index:3}#about{z-index:3}#ctl>div{width:min(100%,860px)}#ctl h3{margin:0 0 8px;font:italic 800 24px/1 "Saira Extra Condensed",Impact,sans-serif}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}.cols section{display:grid;gap:8px;align-content:start}.binds{display:grid;gap:4px}.binds div{display:grid;grid-template-columns:1fr minmax(120px,auto);gap:10px;align-items:center;font-size:15px}.binds button{min-height:36px;padding:2px 10px;background:#22353f;border-radius:3px;font-size:15px}.binds em{font-style:normal;color:#b9c3c0;text-align:center}.opt{display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px}.opt input{width:20px;height:20px;accent-color:var(--hi)}.opt input[type=range]{width:auto;flex:1}#ctl p,#about p{margin:0;font-size:15px}#about h3{margin:0;font:italic 800 24px/1 "Saira Extra Condensed",Impact,sans-serif}#about ul{margin:0;padding-left:20px;font-size:15px}#about a{color:var(--hi)}
 @media(max-width:700px){.cols{grid-template-columns:1fr}}
 @media(max-width:760px){.side{height:auto!important;display:grid!important}#events{height:290px;min-height:0}#menu{display:block}.side{clip-path:none;padding:18px;min-height:0}.side h1{font-size:46px}.pick{margin:0;width:100%;border-radius:0}}
-.foot{gap:4px}.foot button{padding:4px 5px;font-size:14px}.top{grid-template-columns:1fr}#sp{color:var(--hi)}.pick:not(:has(>:not([hidden]))){display:none}@media(min-width:761px) and (max-height:760px){.side{gap:10px;padding-top:16px;padding-bottom:12px}.side h1{font-size:42px}#sects button{min-height:40px}.goes button{padding:10px}}
+.foot{gap:4px}.foot button{padding:4px 5px;font-size:14px}.top{grid-template-columns:1fr}#sp{color:var(--hi);display:flex;justify-content:space-between}.three{grid-template-columns:repeat(3,1fr)!important}.three button{text-align:center;min-height:40px;padding:4px}.tone{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.tone p{grid-column:1/-1}.tone button,.tone input{height:32px;width:100%;padding:0;border:2px solid #22353f;border-radius:3px;cursor:pointer}.tone input{background:conic-gradient(#d8452b,#e6ff3f,#5fb336,#1583a3,#6b3fa0,#d8452b)}.tone input::-webkit-color-swatch-wrapper{padding:0}.tone input::-webkit-color-swatch{opacity:0}.tone button[aria-pressed=true]{outline:3px solid var(--plate);outline-offset:0}.who{display:grid;grid-template-columns:1fr;gap:6px}.who label{display:flex;gap:10px;align-items:center}#rName{flex:1;font:inherit;user-select:text;-webkit-user-select:text;background:#22353f;color:inherit;border:0;border-radius:3px;padding:8px 10px;min-height:40px}#rName:focus-visible{outline:3px solid var(--hi)}.num{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;align-items:center;text-align:center}.num button{min-height:40px;background:#22353f;border-radius:3px}#events .num b{font-size:30px;color:var(--hi)}.pick:not(:has(>:not([hidden]))){display:none}@media(min-width:761px) and (max-height:760px){.side{gap:10px;padding-top:16px;padding-bottom:12px}.side h1{font-size:42px}#sects button{min-height:34px}.goes button{padding:10px}}
 </style>
 <main id="menu">
   <div class="side">
@@ -78,29 +78,31 @@ h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:ital
     <div id="shop" hidden></div>
     <div class="row" id="dress"><div class="row" id="kits" role="group" aria-label="Kit color"></div><button data-songs>Add your songs</button></div>
     <div class="row" id="opts" role="group" aria-label="Race options"></div>
+    <p id="twoNote" hidden style="margin:0;font-size:14px;color:#b9c3c0"></p>
   </div>
 </main>
 
 <style>
-#hud{position:fixed;inset:0;pointer-events:none;font-family:"Saira Extra Condensed",Impact,sans-serif;font-weight:600}
-#hud>div{position:absolute}
+:is(#hud,#hud2){position:fixed;inset:0;pointer-events:none;font-family:"Saira Extra Condensed",Impact,sans-serif;font-weight:600}
+:is(#hud,#hud2)>div{position:absolute}
 .tag{background:var(--ink);padding:6px 16px;transform:skewX(-8deg);border-radius:3px}.tag>*{transform:skewX(8deg)}
-#tl{left:18px;top:16px;display:flex;gap:8px;align-items:stretch}
-#pos{font-size:52px;line-height:1;color:var(--hi)}#pos small{font-size:24px;color:var(--plate)}
-#lap,#clock{font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}
+:is(#tl,#tl2){left:18px;top:16px;display:flex;gap:8px;align-items:stretch}
+:is(#pos,#pos2){font-size:52px;line-height:1;color:var(--hi)}:is(#pos,#pos2) small{font-size:24px;color:var(--plate)}
+:is(#lap,#lap2),:is(#clock,#clock2){font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}
 #map{right:16px;top:16px}#map canvas{width:190px;height:150px;display:block}
-#br{right:20px;bottom:18px;text-align:right}
-#mph{font:italic 800 78px/.85 "Saira Extra Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 var(--ink),0 0 14px #14232b99}#br small{font-size:22px;text-shadow:0 1px 3px var(--ink)}
-#bars{left:50%;bottom:26px;width:240px;margin-left:-120px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 12px;font-size:19px;line-height:1.1;text-shadow:0 1px 3px var(--ink)}
-#bars div{height:12px;background:#14232bcc;transform:skewX(-20deg);overflow:hidden}#bars i{display:block;height:100%;width:0;background:var(--hi)}#rev i{background:var(--clay)}
-#call{left:0;right:0;top:19%;text-align:center;font:italic 800 clamp(34px,6vw,64px)/1 "Saira Extra Condensed",Impact,sans-serif;text-shadow:0 3px 0 var(--ink),0 0 18px #14232baa}
-#call small{display:block;font-size:.5em;color:var(--hi);margin-top:6px}
-#arrow{left:50%;top:14px;margin-left:-32px}#song{left:18px;bottom:76px;font-size:20px;text-shadow:0 1px 4px var(--ink)}
-#tip{left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);padding:8px 18px;font:16px/1.35 "Saira Semi Condensed",sans-serif;border-radius:3px;text-align:center;width:max-content;max-width:90vw}
+:is(#br,#br2){right:20px;bottom:18px;text-align:right}
+:is(#mph,#mph2){font:italic 800 78px/.85 "Saira Extra Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 var(--ink),0 0 14px #14232b99}:is(#br,#br2) small{font-size:22px;text-shadow:0 1px 3px var(--ink)}
+:is(#bars,#bars2){left:50%;bottom:26px;width:240px;margin-left:-120px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 12px;font-size:19px;line-height:1.1;text-shadow:0 1px 3px var(--ink)}
+:is(#bars,#bars2) div{height:12px;background:#14232bcc;transform:skewX(-20deg);overflow:hidden}:is(#bars,#bars2) i{display:block;height:100%;width:0;background:var(--hi)}:is(#rev,#rev2) i{background:var(--clay)}
+:is(#call,#call2){left:0;right:0;top:19%;text-align:center;font:italic 800 clamp(34px,6vw,64px)/1 "Saira Extra Condensed",Impact,sans-serif;text-shadow:0 3px 0 var(--ink),0 0 18px #14232baa}
+:is(#call,#call2) small{display:block;font-size:.5em;color:var(--hi);margin-top:6px}
+:is(#arrow,#arrow2){left:50%;top:14px;margin-left:-32px}#song{left:18px;bottom:76px;font-size:20px;text-shadow:0 1px 4px var(--ink)}
+:is(#tip,#tip2){left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);padding:8px 18px;font:16px/1.35 "Saira Semi Condensed",sans-serif;border-radius:3px;text-align:center;width:max-content;max-width:90vw}
 kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);color:var(--ink);padding:0 7px;border-radius:3px;white-space:nowrap}
-#stunt{left:0;right:0;bottom:150px;text-align:center;font:italic 800 32px/1 "Saira Extra Condensed",Impact,sans-serif;color:var(--hi);text-shadow:0 2px 0 var(--ink),0 0 12px var(--ink)}#pauseBtn,#resetBtn{position:absolute;pointer-events:auto;left:18px;bottom:18px;min-height:44px;padding:0 16px;background:var(--ink);border-radius:3px;font:15px "Saira Semi Condensed",sans-serif}#resetBtn{left:98px}
+:is(#stunt,#stunt2){left:0;right:0;bottom:150px;text-align:center;font:italic 800 32px/1 "Saira Extra Condensed",Impact,sans-serif;color:var(--hi);text-shadow:0 2px 0 var(--ink),0 0 12px var(--ink)}#pauseBtn,#resetBtn{position:absolute;pointer-events:auto;left:18px;bottom:18px;min-height:44px;padding:0 16px;background:var(--ink);border-radius:3px;font:15px "Saira Semi Condensed",sans-serif}#resetBtn{left:98px}
 #touch{position:fixed;inset:0;pointer-events:none}#touch button{position:absolute;pointer-events:auto;width:70px;height:70px;border-radius:50%;background:#14232bb8;font-weight:600;font-size:14px;border:2px solid #f3ead788;touch-action:none}#touch button.on{background:var(--clay)}
-@media(pointer:coarse){#resetBtn{display:none}#pauseBtn{left:50%;top:14px;bottom:auto;transform:translateX(-50%)}#br{bottom:auto;top:130px}#mph{font-size:46px}#map canvas{width:120px;height:94px}#tip{bottom:200px}}
+@media(pointer:coarse){#resetBtn{display:none}#pauseBtn{left:50%;top:14px;bottom:auto;transform:translateX(-50%)}:is(#br,#br2){bottom:auto;top:130px}:is(#mph,#mph2){font-size:46px}#map canvas{width:120px;height:94px}:is(#tip,#tip2){bottom:200px}}
+.two #hud{inset:0 0 50% 0}.two #hud2{inset:50% 0 0 0;border-top:4px solid var(--ink)}.two :is(#call,#call2){font-size:clamp(28px,4vw,44px)}.two :is(#stunt,#stunt2){bottom:84px}.two :is(#mph,#mph2){font-size:54px}.two #map{top:12px}.two :is(#bars,#bars2){bottom:14px}.two :is(#pauseBtn,#resetBtn){display:none}.who2{align-self:start;font-size:22px;background:var(--hi);color:var(--ink);padding:2px 12px;border-radius:3px}
 .sheet{position:fixed;inset:0;display:grid;place-items:center;background:#14232b8c;overflow:auto;padding:16px;touch-action:pan-y}
 .sheet>div{background:var(--ink);padding:24px 28px;border-radius:4px;width:min(100%,560px);display:grid;gap:16px}
 .sheet h2{font-size:46px;color:var(--hi)}
@@ -118,6 +120,13 @@ kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);colo
   <div id="br"><div id="mph">0</div><small>mph</small></div>
   <div id="stunt" aria-live="off"></div>
   <button id="pauseBtn">Pause</button><button id="resetBtn">Reset</button>
+</section>
+<section id="hud2" hidden>
+  <div id="tl2"><div class="tag" id="posTag2"><div id="pos2"></div></div><div class="tag"><div id="lap2"></div><div id="clock2"></div></div><div class="who2">Player 2</div></div>
+  <div id="call2"></div><div id="tip2" hidden></div>
+  <div id="arrow2" hidden><svg width="64" height="64" viewBox="-32 -32 64 64"><path d="M0-26 20 18 0 8-20 18Z" fill="#e6ff3f" stroke="#14232b" stroke-width="4" stroke-linejoin="round"/></svg></div>
+  <div id="bars2"><span>Preload</span><div id="pre2"><i></i></div><span>Clutch</span><div id="rev2"><i></i></div></div>
+  <div id="br2"><div id="mph2">0</div><small>mph</small></div><div id="stunt2"></div>
 </section>
 <section id="touch" hidden></section>
 <div id="padHint" aria-hidden="true"></div>
@@ -187,6 +196,7 @@ kbd{font:600 15px "Saira Semi Condensed",sans-serif;background:var(--plate);colo
 <script src="haul.js"></script>
 <script src="scenery.js"></script>
 <script src="post.js"></script>
+<script src="extras.js"></script>
 <script src="controls.js"></script>
 <script src="main.js"></script>
 <script src="app.js"></script>

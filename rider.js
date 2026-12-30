@@ -1,9 +1,10 @@
 // Roost County: the machines, the riders, how they ride and how they fall.
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const GRAV = 14.2;
+const GRAV = 14.2, PRO = { on: false }; // pro physics: less help in the air, less grip, harder landings
 const MACHINES = {
   b250: { name: '250cc', blurb: 'Light and quick to turn', wb: 1.45, tr: .3, acc: 11.5, vmax: 26.5, turn: 2.75, grip: 17.5, air: 4.6, pop: 1.08, tol: .95, bars: [.38, 1.13, .4], peg: [.22, .42, -.05], sit: [0, 1.0, -.28], stats: [6, 9, 8] },
   b450: { name: '450cc', blurb: 'Most power, harder to hold', wb: 1.48, tr: .3, acc: 13.5, vmax: 29.5, turn: 2.45, grip: 16.2, air: 4.1, pop: 1, tol: .9, bars: [.39, 1.15, .4], peg: [.23, .42, -.05], sit: [0, 1.02, -.28], stats: [10, 6, 7] },
+  b500: { name: '500cc', blurb: 'Two-stroke, no manners at all', wb: 1.5, tr: .3, acc: 16, vmax: 32, turn: 2.3, grip: 15.6, air: 3.9, pop: 1, tol: .86, bars: [.39, 1.15, .4], peg: [.23, .42, -.05], sit: [0, 1.02, -.28], stats: [10, 5, 5] },
   quad: { name: 'Quad', blurb: 'Planted, forgiving, heavy', quad: true, wb: 1.28, tr: 1.0, acc: 12, vmax: 27, turn: 2.35, grip: 20, air: 3.5, pop: .9, tol: 1.15, bars: [.38, 1.06, .34], peg: [.36, .38, .02], sit: [0, .9, -.26], stats: [7, 7, 10] },
 };
 for (const [k, name, sc, acc, vmax, turn, grip, air, pop, hz, stats] of [['b50', '50cc', .62, 8.6, 16, 3.3, 17, 5.2, 1.3, 128, [2, 10, 6]], ['b65', '65cc', .7, 9.5, 18.5, 3.15, 17.2, 5.1, 1.25, 112, [3, 10, 6]], ['b85', '85cc', .82, 10.4, 21.5, 3, 17.4, 5, 1.2, 98, [4, 9, 7]], ['b125', '125cc', .95, 11, 24.5, 2.85, 17.5, 4.8, 1.13, 82, [5, 9, 7]]]) MACHINES[k] = { ...MACHINES.b250, name, sc, acc, vmax, turn, grip, air, pop, hz, stats, wb: 1.45 * sc, tol: 1, cam: .8 + .2 * sc, bars: [.38, 1.13, .4].map(v => v * sc), peg: [.22, .42, -.05].map(v => v * sc), sit: [0, sc + .02, -.28 * sc] };
@@ -48,8 +49,8 @@ function limpStep(R, G, dt) {
 }
 
 /* ---------- riding ---------- */
-function makeRacer(kind, color, trim, name, scene, num) {
-  const m = buildMachine(kind, color, trim, num), R = buildRider(color, trim, num); scene.add(m.g, R.g);
+function makeRacer(kind, color, trim, name, scene, num, look) {
+  const bk = look?.bike || [color, trim], m = buildMachine(kind, bk[0], bk[1], num), R = buildRider(color, trim, num, look); scene.add(m.g, R.g);
   R.g.visible = !MACHINES[kind].hide; return { spec: MACHINES[kind], kind, color, name, m, R, in: { gas: 0, brake: 0, steer: 0, lean: 0, pre: false, clutch: false, trick: null }, pose: { stand: 0, crouch: 0, lean: 0 } };
 }
 function place(r, x, z, yaw, G, sp = 0) {
@@ -91,8 +92,8 @@ function rideOn(r, G, dt, ev) {
     ay += Nf + Nb;
     if (r.airT > .28) { // touchdown
       let imp = vyG - r.vy; if (real) { const n = 1 + slope * slope; imp /= Math.sqrt(n + bank * bank); vF = (vF + r.vy * slope) / n; r.rs = slope; } const e = wrapA(r.pitch - sa), ae = Math.abs(e); r.imp = imp;
-      if (!r.ai && (ae > S.tol || (r.trickT > .55 && !STUNTS[r.tr].land))) return crash(r, G, ev, r.trickT > .55 && !STUNTS[r.tr].land ? 'Still mid-trick' : e > 0 ? 'Looped out' : 'Nose first');
-      if (imp > ((S.hard || 21) + (r.ai ? 9 : 0) + (real ? 2.5 : 0))) return crash(r, G, ev, 'Came down flat');
+      if (!r.ai && (ae > S.tol * (PRO.on ? .74 : 1) || (r.trickT > .55 && !STUNTS[r.tr].land))) return crash(r, G, ev, r.trickT > .55 && !STUNTS[r.tr].land ? 'Still mid-trick' : e > 0 ? 'Looped out' : 'Nose first');
+      if (imp > ((S.hard || 21) + (r.ai ? 9 : PRO.on ? -3.5 : 0) + (real ? 2.5 : 0))) return crash(r, G, ev, 'Came down flat');
       if (!r.ai && r.spun) { const off = Math.abs(wrapA(r.yaw - Math.atan2(r.vx, r.vz))); if (off > .9 && Math.hypot(r.vx, r.vz) > 4) return crash(r, G, ev, 'Landed it sideways'); } if (r.trickT > .5 && r.tr) r.held = r.tr; const side = Math.abs(r.whip) > .4; if (!r.ai && Math.abs(r.whip) > .85) return crash(r, G, ev, 'Landed it sideways'); if (ae > .5 || side) { r.wob = .7; vF *= .82; } if (imp > 8.5) vF *= 1 - clamp((imp - 8.5) / 26, 0, .4);
       const clean = ae < .28 && imp < 7.5 && !side; if (clean && r.airT > .6) r.boost = .35; r.land = Math.min(1, imp / 12);
       ev('land', r, { clean, imp, dist: Math.hypot(r.x - r.startX, r.z - r.startZ), air: r.airT }); r.turn = 0;
@@ -114,7 +115,7 @@ function rideOn(r, G, dt, ev) {
   if (touch) {
     const vm = S.vmax * (r.top || 1) * (r.soft ? .72 : 1);
     if (I.clutch && I.gas) { r.rev = Math.min(1, r.rev + dt * 2.2); } else if (r.rev > 0) { if (I.gas) { r.boost = Math.max(r.boost, r.rev * .7); } r.rev = 0; }
-    const mu = (r.ai ? 1.75 : S.cage ? 1.3 : 1.16) * (r.wet ? .7 : 1), cap = mu * (S.cage ? Nb + Nf * .45 : Nb) + (r.ai ? 2 : 0), fy = Math.min(Math.abs(r.fy) * .28, cap * .6), room0 = Math.sqrt(Math.max(.04, cap * cap - fy * fy));
+    const mu = (r.ai ? 1.75 : (S.cage ? 1.3 : 1.16) * (PRO.on ? .88 : 1)) * (r.wet ? .7 : 1), cap = mu * (S.cage ? Nb + Nf * .45 : Nb) + (r.ai ? 2 : 0), fy = Math.min(Math.abs(r.fy) * .28, cap * .6), room0 = Math.sqrt(Math.max(.04, cap * cap - fy * fy));
     let drv = I.gas * S.acc * (1 - (vF / vm) * Math.abs(vF / vm)) * (r.rev ? .35 : 1) * (sp < 2 ? .85 : 1); if (r.boost > 0) drv += 9 * I.gas; const crawl = G.V.climb && slope > 0 ? GRAV * .92 * slope / Math.hypot(1, slope) + 2.4 : 0; if (crawl && I.gas > .5 && vF < 7) drv = Math.max(drv, crawl); // you can bog on a climb, but not get stuck for good
     const room = crawl && vF < 7 ? Math.max(room0, crawl) : room0; if (drv > room) { r.ws += (drv - room) * 2.6 * dt; } drv = Math.min(drv, room); { const d = r.ws - vF; if (d > .3) drv += Math.min(d * .9, Math.max(0, room - drv)); r.ws += (vF - r.ws) * Math.min(1, dt * (1.5 + cap * (I.gas ? .55 : 1.4))); if (I.brake && Nb < 3) r.ws += (0 - r.ws) * Math.min(1, dt * 14); }
     r.tslip = clamp((r.ws - vF) / Math.max(5, sp), -1, 1.5); let a = drv;
@@ -143,7 +144,7 @@ function rideOn(r, G, dt, ev) {
     if (!r.ai && !r.autoF && Math.abs(I.lean) > .6 && r.turn * I.lean > .55 && r.tg > .5 && r.tg < 8) { r.autoF = Math.sign(I.lean); r.flipTo = Math.PI * 2 * r.autoF * (Math.floor(Math.abs(r.turn) / 6.284) + 1) + wrapA((r.ls || 0) - r.pitch + r.turn); } // holding the stick over does it too
     const flipping = r.autoF ? r.flipTo - r.turn : 0; if (r.autoF && flipping * r.autoF < .3) r.autoF = 0;
     if (r.spinL) { const q = Math.min(Math.abs(r.spinL), dt * clamp(Math.abs(r.spinL) / Math.max(.12, r.tg - .22), S.hide ? 4.5 : 5.6, S.hide ? 8 : 11)) * Math.sign(r.spinL); r.yaw += q; r.spun += q; r.spinL -= q; if (Math.abs(r.spinL) < 1e-4) r.spinL = 0; }
-    let tq = I.lean * S.air * 3.6 - r.pr * 1.1; if (Math.abs(I.lean) < .2) { const e = wrapA(r.ls - r.pitch); tq = (clamp(e * (r.ai ? 5 : 2.2), -3, 3) + I.gas * .45 - I.brake * 1.7 - r.pr) * (r.ai ? 8 : 5); } if (r.autoF) tq = (r.autoF * clamp(flipping * r.autoF / Math.max(.1, r.tg - .2) * 1.12, S.hide ? 3.6 : 4.6, S.hide ? 8 : 11) - r.pr) * 13; r.ws += I.brake ? -r.ws * Math.min(1, dt * 12) : I.gas ? (S.vmax * 1.25 - r.ws) * Math.min(1, dt * 3.4) : -r.ws * dt * .25; r.aL *= 1 - Math.min(1, dt * 10); r.al *= 1 - Math.min(1, dt * 5); r.fy = 0; r.lift = 0;
+    let tq = I.lean * S.air * 3.6 - r.pr * 1.1; if (Math.abs(I.lean) < .2) { const e = wrapA(r.ls - r.pitch); tq = (clamp(e * (r.ai ? 5 : PRO.on ? .6 : 2.2), -3, 3) + I.gas * .45 - I.brake * 1.7 - r.pr) * (r.ai ? 8 : 5); } if (r.autoF) tq = (r.autoF * clamp(flipping * r.autoF / Math.max(.1, r.tg - .2) * 1.12, S.hide ? 3.6 : 4.6, S.hide ? 8 : 11) - r.pr) * 13; r.ws += I.brake ? -r.ws * Math.min(1, dt * 12) : I.gas ? (S.vmax * 1.25 - r.ws) * Math.min(1, dt * 3.4) : -r.ws * dt * .25; r.aL *= 1 - Math.min(1, dt * 10); r.al *= 1 - Math.min(1, dt * 5); r.fy = 0; r.lift = 0;
     r.pr = clamp(r.pr + tq * dt, r.autoF ? -11 : -Math.max(7, S.air * 1.12), r.autoF ? 11 : Math.max(7, S.air * 1.12)); r.pitch += r.pr * dt; r.turn += r.pr * dt; r.tg -= dt;
     if (!S.cage) { // whip: the bike lays over first, the back end swings out after it, spinning wheels and gas pull it straight
       const want = (r.ai ? r.aw : r.spinL ? 0 : r.steerV) * (S.quad ? .5 : 1.12) * smooth(.12, .6, r.tg), hold = Math.abs(want) > Math.abs(r.whip) * .8 && Math.abs(want) > .1, k = hold ? 17 : 30 + I.gas * 16;
@@ -161,7 +162,7 @@ function rideOn(r, G, dt, ev) {
   const P = r.pose, w = Math.min(1, dt * 9), tuck = r.ground ? 0 : clamp((Math.abs(r.pr) - 1.8) / 2.2, 0, 1); P.stand += (S.cage ? -P.stand : ((!r.ground || Math.abs(slope) > .12 ? 1 : Math.abs(r.lean) > .4 ? 0 : sp > 14 ? .6 : .1) - P.stand)) * w; P.crouch += ((r.preHeld ? 1.6 : Math.max(r.land * 1.4, tuck * 1.25)) - P.crouch) * w * 1.4; P.lean += (I.lean - P.lean) * w;
 }
 function drawRacer(r, dt, G) {
-  const S = r.spec;
+  const S = r.spec; if (r.m.rotors) for (const [o, ax, q] of r.m.rotors) o.rotation[ax] += dt * q * (r.crash ? .2 : .35 + .65 * r.rpm);
   const { g, body, steer, wheels } = r.m; r.piv += ((r.ground && !r.crash ? 0 : .75) - r.piv) * Math.min(1, dt * 12);
   const c = r.crash ? 0 : r.comp, whp = !S.cage && (Math.abs(r.whip) > .002 || Math.abs(r.wy) > .002); g.rotation.set(-r.pitch, r.yaw, r.roll); _a.set(0, r.piv, 0).applyEuler(g.rotation); g.position.set(r.x - _a.x, r.y + c + r.piv - _a.y, r.z - _a.z); if (r.crash) g.position.y += .15;
   r.fly = null; if (whp) { g.updateMatrixWorld(true); r.fly = (r.flyM ||= new THREE.Matrix4()).copy(g.matrixWorld); const p = _b.set(0, .95, .42).multiplyScalar(S.sc || 1), hold = _c.copy(p).applyMatrix4(r.fly), lay = S.quad ? .9 : 1.24; g.rotation.set(-r.pitch + .2 * Math.abs(r.wy), r.yaw + r.wy * .98, r.roll - r.whip * lay); _a.copy(p).applyEuler(g.rotation); g.position.copy(hold).sub(_a); }

@@ -285,4 +285,5 @@ function buildGrid(id) {
   };
   return { id, V, W, D, cell, nx, nz, x0, z0, H, M, L, K, S: SS, T, water: water.length ? water : null, roads: roads.length ? roads : null, at };
 }
-
+// a long run-in, a lip, and ten very large pins
+VENUES.bowl = { W: 260, D: 460, cell: 1, name: 'Gutterball Gulch', trees: 90, pine: .2, lush: -2, big: false, far: '#7f8a52', spawn: [0, -178, 0], pal: { a: '#8a7244', b: '#6f8a40', dry: '#a99a52', t: '#6b4a30', hi: '#9a7452', rock: '#8a8270' }, mounds: [[0, -8, 0, J.table(2.6, 8), 9]], clear: 60, clearX: 24, base: (x, z) => { const s = Math.abs(x); return 4 + smooth(-40, -170, z) * 27 + smooth(11, 34, s) * 9 + smooth(130, 190, z) * 16 + (fbm(x / 60 + 20, z / 60, 2) * 3 + .5) * smooth(14, 40, s); } };
