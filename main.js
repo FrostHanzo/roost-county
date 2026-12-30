@@ -131,6 +131,10 @@ const rumble = (v, ms = 120) => { if (!C.rumble || state === 'menu') return; try
 let was = [], q2 = [], padI = 0, heldD = '', heldT = 0, padOn = false;
 const flipTips = () => { const g = C.pads()[C.pick | 0], n = padNames(g), k = a => `<kbd>${g ? n[C.pad[a]] || 'Btn ' + C.pad[a] : C.key(a)}</kbd>`, U = g ? '<kbd>\u2191</kbd>' : k('fwd'), D = g ? '<kbd>\u2193</kbd>' : k('back'); return [[2, `Backflip: hold ${k('pre')} on the ramp, lean ${U}, then pull ${D} at the lip`], [10, `Stunts: in the air, hold ${k('stunt1')} or ${k('stunt2')} and a direction`], [18, `Hold ${k('mod')} too for bigger ones. The Stunt list in the pause menu has all 24`]]; };
 const SHEETS = { book: '#bookDone', vol: '#v_all', ctl: '#ctlDone', about: '#aboutDone', results: '#again', pause: '#resume', menu: '#go' }, onTop = () => Object.keys(SHEETS).find(i => !$(i).hidden);
+// with a controller plugged in the mouse pointer stays out of the way: moving the mouse brings it back for a moment
+let mouseT = 0; const mouse = show => { document.body.classList.toggle('nomouse', !show && C.pads().length > 0); };
+addEventListener('pointermove', e => { if (e.pointerType === 'touch' || Math.abs(e.movementX) + Math.abs(e.movementY) < 3) return; mouse(true); clearTimeout(mouseT); mouseT = setTimeout(mouse, 2500, false); });
+addEventListener('gamepadconnected', () => mouse(false)); addEventListener('gamepaddisconnected', () => mouse(false));
 function usePad(v) { if (padOn === v) return; padOn = v; document.body.classList.toggle('pad', v); if (v) padHint(); }
 function padHint() { $('padHint').innerHTML = (n => [[n[0], 'Pick'], [n[1], 'Back'], ...(onTop() === 'menu' ? [[n[4] + ' ' + n[5], 'Section'], [n[6] + ' ' + n[7], 'Machine'], [n[4] === 'L1' ? 'Options' : 'Start', 'Ride']] : [])])(padNames(C.pads()[C.pick | 0])).map(([k, t]) => `<span><kbd>${k}</kbd> ${t}</span>`).join('') + (AC && AC.state !== 'running' ? '<span>For sound, press any key or click once. Browsers insist on it.</span>' : ''); }
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => usePad(false), true); for (const e of ['gamepadconnected', 'gamepaddisconnected']) addEventListener(e, () => { if (state === 'menu' && G) ui(); }); addEventListener('pointermove', e => { if (Math.abs(e.movementX) + Math.abs(e.movementY) > 6) usePad(false); });
@@ -151,7 +155,7 @@ function bookOpen() {
 }
 const bookShut = () => { $('book').hidden = true; document.querySelector($('pause').hidden ? '#menu [data-book]' : '#pause [data-book]')?.focus(); };
 function pollPad(now) {
-  const all = C.pads(); if (!all.length) { was = []; return; } const live0 = all.findIndex(g => g.buttons.some(b => b.pressed) || g.axes.slice(0, 2).some(a => Math.abs(a) > .6)); if (live0 >= 0) padI = live0; C.pick = padI = Math.min(padI, all.length - 1); const g = all[padI];
+  const all = C.pads(); if (!all.length) { was = []; return; } const live0 = all.findIndex(g => g.buttons.some(b => b.pressed) || g.axes.slice(0, 2).some(a => Math.abs(a) > .6)); if (live0 >= 0) { padI = live0; mouse(false); } C.pick = padI = Math.min(padI, all.length - 1); const g = all[padI];
   const down = g.buttons.map(b => b.pressed), hit = down.map((d, i) => d && !was[i]); was = down; const first = hit.indexOf(true); if (first >= 0 && C.catchPad(first)) return;
   if (live() && two) { heldD = ''; all.forEach((q, i) => { const d = q.buttons.map(b => b.pressed), o = q2[i] || [], h = b => d[C.pad[b]] && !o[C.pad[b]]; if (h('pause')) { usePad(true); pause(); } if (h('cam')) act('cam'); if (h('reset')) (i === 1 || all.length === 1 ? asP2 : f => f())(() => act('reset')); q2[i] = d; }); return; }
   if (live()) { heldD = ''; if (hit[C.pad.pause]) { usePad(true); pause(); } else for (const a of ['reset', 'cam']) if (hit[C.pad[a]]) act(a); return; }

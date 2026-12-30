@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#c9895b;color:var(--pl
 #view{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.nomouse,.nomouse *{cursor:none!important}
 .pad :is(button,input,a):focus{outline:4px solid var(--hi);outline-offset:2px;box-shadow:0 0 0 8px #14232b;position:relative;z-index:1}#padHint{display:none}.pad #padHint{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;width:max-content;max-width:94vw;background:var(--ink);padding:7px 16px;border-radius:3px;font-size:15px;pointer-events:none}.pad:not(:has(#menu:not([hidden]),.sheet:not([hidden]))) #padHint{display:none}
 h1,h2,.big{font-family:"Saira Extra Condensed",Impact,sans-serif;font-style:italic;font-weight:800;line-height:.95;margin:0}
 [hidden]{display:none!important}
