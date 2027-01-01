@@ -11,7 +11,7 @@ This repository is public so the game can be hosted; that does not grant a licen
 After changing any file, run `python3 build.py` so installed copies pick up the update, then commit and push.
 
 ## Places to ride
-4 stadium tracks, 7 outdoor nationals, 2 short tracks, 2 supermoto tracks (half pavement), 3 hill climbs, 4 gate-to-gate races, 6 open freestyle maps and 5 stunt arenas.
+6 stadium tracks, 10 outdoor nationals, 3 short tracks, 3 supermoto tracks (half pavement), 4 hill climbs, 6 gate-to-gate races, 6 open freestyle maps and 5 stunt arenas.
 Open class mixes every kind of machine in one race. Hold B (X / Square on a controller) to look back.
 
 ## Challenges
